@@ -219,10 +219,11 @@ const SUBJECTS={
   ingles4:{curso:"4",name:"Inglés",unit:"Unit 1",title:"Community",sub:"Ryan’s Town",file:"ingles4.html",icon:"🏙️",bg:"#A9DDF5",key:"englishTown4_v1_",max:27},
   mates:{curso:"4",name:"Mates",unit:"Multiplicaciones",title:"De dos cifras",sub:"La cueva profunda",file:"mates.html",icon:"✖️",bg:"#9ED9DE",key:"matesCueva_v1_",max:24},
   ciencias:{curso:"2",name:"Science",unit:"Unit 1",title:"Plants",sub:"Sunny’s Plant Garden",file:"ciencias.html",icon:"🌻",bg:"#C8E8A8",key:"plantasScience_v1_",max:27},
-  ciencias4u3:{curso:"4",name:"Science",unit:"Unit 3",title:"Heat and temperature",sub:"Dr Thermo’s Lab",file:"ciencias4.html",icon:"🌡️",bg:"#FFC79E",key:"heatScience4_v1_",max:27}
+  ciencias4u3:{curso:"4",name:"Science",unit:"Unit 3",title:"Heat and temperature",sub:"Dr Thermo’s Lab",file:"ciencias4.html",icon:"🌡️",bg:"#FFC79E",key:"heatScience4_v1_",max:27},
+  sociales4:{curso:"4",name:"Sociales",unit:"Tema 1",title:"El clima",sub:"Mundo de bloques",file:"sociales.html",icon:"🌦️",bg:"#9ED4FF",key:"climaSociales_v1_",max:27}
 };
 Object.values(SUBJECTS).forEach(S=>{ if(!S.sub2) S.sub2=`${S.unit} · ${S.title}`; });
-const AREAS={Science:{icon:"🔬",bg:"#C8E8A8"},"Inglés":{icon:"🗣️",bg:"#A9DDF5"},Lengua:{icon:"📖",bg:"#B8E28F"},Mates:{icon:"➗",bg:"#9ED9DE"}};
+const AREAS={Science:{icon:"🔬",bg:"#C8E8A8"},"Inglés":{icon:"🗣️",bg:"#A9DDF5"},Lengua:{icon:"📖",bg:"#B8E28F"},Mates:{icon:"➗",bg:"#9ED9DE"},Sociales:{icon:"🌍",bg:"#9ED4FF"}};
 const areaOf=n=>AREAS[n]||{icon:"📚",bg:"#FFE08A"};
 const unitNum=S=>{ const m=/(\d+)/.exec(S.unit||""); return m?+m[1]:99; };
 const CURSOS=[["2","2º Primaria"],["4","4º Primaria"]];
