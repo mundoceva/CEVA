@@ -38,7 +38,7 @@ const CSS=`
 .ex-doc .nm{display:flex;gap:24px;margin:8px 0 18px;font-weight:700}
 .ex-doc .nm span{flex:1;border-bottom:1.5px solid #111;padding-bottom:2px}
 .ex-doc h2{font-size:1.08rem;margin:20px 0 8px;break-after:avoid;page-break-after:avoid}
-.ex-doc ol{margin:0;padding-left:26px}
+.ex-doc ol{margin:0;padding-left:8px;list-style:none}
 .ex-doc li{margin:10px 0;break-inside:avoid;page-break-inside:avoid;line-height:1.7}
 .ex-doc .ln{display:inline-block;min-width:150px;border-bottom:1.5px solid #111;margin:0 4px}
 .ex-doc .pic{display:inline-block;width:62px;height:62px;vertical-align:middle;margin-right:8px}
