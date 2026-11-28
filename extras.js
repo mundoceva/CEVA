@@ -48,7 +48,8 @@ const CSS=`
 .ex-doc .row .pic{width:40px;height:40px;margin:0}
 .ex-ans{break-before:page;page-break-before:always;margin-top:36px;border-top:2px dashed #999;padding-top:18px}
 @media print{
-  html,body{background:#fff!important}
+  :root,html,body{color-scheme:light!important;background:#fff!important}
+  @page{background:#fff}
   body>*:not(.ex-printroot){display:none!important}
   .ex-printroot{position:static!important;inset:auto!important;display:block!important;background:#fff!important;padding:0!important}
   .ex-printroot .ex-body{overflow:visible!important;padding:0!important}
