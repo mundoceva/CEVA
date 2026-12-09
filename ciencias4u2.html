@@ -1,0 +1,637 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Peaky’s Map Island · Science</title>
+<link rel="icon" type="image/png" href="icono.png">
+<link rel="apple-touch-icon" href="icono.png">
+<link href="fonts/fonts.css" rel="stylesheet">
+<script src="minijuegos.js"></script>
+<script src="premios.js"></script>
+<script src="extras.js"></script>
+<script src="ceva.js"></script>
+
+<style>
+:root{
+  --sky:#BFE3F5; --sky2:#EEF7E6; --ink:#1F3320; --soft:#4E6B45;
+  --card:#FFFFFF; --cardInk:#1F3320; --btn:#EAF5DF; --line:#1F3320;
+  --accent:#B85C1E; --sun:#FFD23F; --ok:#2E9E5B; --bad:#D6336C;
+  color-scheme:light; box-sizing:border-box;
+  padding-top:env(safe-area-inset-top,0px); padding-bottom:env(safe-area-inset-bottom,0px);
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    --sky:#123040; --sky2:#0E1A0C; --ink:#E6F4DD; --soft:#B5D3A6;
+    --card:#1C2E1A; --cardInk:#E6F4DD; --btn:#2C4428; --line:#A9D18E;
+    --ok:#46C27A; --bad:#FF6B9A; color-scheme:dark;
+  }
+}
+*,*::before,*::after{box-sizing:inherit}
+html{height:100%}
+body{margin:0;min-height:100%;color:var(--ink);font-family:"Nunito",system-ui,sans-serif;
+  background:linear-gradient(to bottom,var(--sky) 0,var(--sky2) 70%);display:flex;flex-direction:column}
+.floor{margin-top:auto;height:44px;flex:none;background:repeating-linear-gradient(90deg,#9CCC65 0 44px,#8BC34A 44px 88px);border-top:6px solid #2E7D32}
+main{width:100%;max-width:760px;margin:0 auto;padding:18px 16px 28px;display:flex;flex-direction:column;gap:16px}
+h1{font-family:"Baloo 2","Nunito",sans-serif;font-weight:800;font-size:clamp(1.7rem,6.5vw,2.5rem);line-height:1;margin:0}
+.top{display:flex;align-items:center;gap:12px}
+.top .mascot{width:76px;flex:none}
+.top .sub{margin:4px 0 0;color:var(--soft);font-weight:800}
+.stats{margin-left:auto;display:flex;flex-direction:column;align-items:flex-end;gap:6px}
+.pill{background:var(--card);color:var(--cardInk);border:3px solid var(--line);border-radius:999px;padding:4px 12px;font-weight:900;white-space:nowrap}
+.album{background:var(--card);color:var(--cardInk);border:3px solid var(--line);border-radius:20px;padding:12px 14px;display:flex;flex-direction:column;gap:8px}
+.album .row{display:flex;flex-wrap:wrap;gap:6px;font-size:1.7rem;line-height:1}
+.album .row span{width:42px;height:42px;display:grid;place-items:center;border-radius:12px;background:var(--btn)}
+.album .row span.lock{font-size:1rem;opacity:.5}
+.album p{margin:0;font-weight:800;color:var(--soft);font-size:.95rem}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:12px}
+.card{display:flex;align-items:center;gap:12px;text-align:left;padding:12px;background:var(--card);color:var(--cardInk);
+  border:3px solid var(--line);border-radius:20px;box-shadow:0 5px 0 var(--line);cursor:pointer;font:inherit}
+.card:active{transform:translateY(3px);box-shadow:0 2px 0 var(--line)}
+.card .ic{width:52px;height:52px;flex:none;border-radius:16px;display:grid;place-items:center;font-size:1.8rem;background:var(--btn);border:3px solid var(--line)}
+.card b{display:block;font-size:1.08rem}
+.card small{display:block;opacity:.75;font-size:.88rem}
+.card .st{color:#E0A100;letter-spacing:2px;font-size:1rem}
+.card.locked{opacity:.55;cursor:default}
+button:focus-visible,.card:focus-visible{outline:4px solid var(--sun);outline-offset:3px}
+.bar{display:flex;align-items:center;gap:10px}
+.btn{font:inherit;font-weight:900;font-size:1.08rem;padding:12px 14px;border-radius:16px;border:3px solid var(--line);
+  background:var(--btn);color:var(--cardInk);box-shadow:0 4px 0 var(--line);cursor:pointer;touch-action:manipulation}
+.btn:active{transform:translateY(3px);box-shadow:0 1px 0 var(--line)}
+.btn.small{font-size:.92rem;padding:8px 12px}
+.btn.go{background:var(--accent);color:#fff}
+.btn.ok{background:var(--ok);color:#fff}
+.btn.bad{background:var(--bad);color:#fff}
+.btn:disabled{cursor:default}
+.progress{flex:1;height:16px;border-radius:99px;border:3px solid var(--line);background:var(--card);overflow:hidden}
+.progress span{display:block;height:100%;width:0;background:var(--accent);transition:width .25s}
+.panel{background:var(--card);color:var(--cardInk);border:3px solid var(--line);border-radius:24px;padding:16px;display:flex;flex-direction:column;gap:14px}
+.qhead{display:flex;align-items:center;gap:10px}
+.qlabel{font-weight:900;font-size:1.15rem;margin:0;flex:1}
+.speak{width:48px;height:48px;padding:0;font-size:1.4rem;flex:none}
+.display{display:flex;flex-direction:column;align-items:center;gap:10px}
+.big{font-size:clamp(3rem,16vw,5rem);line-height:1.1;text-align:center}
+.pic{display:inline-block;width:112px;height:112px}
+.pic svg{width:100%;height:100%;display:block}
+.wide{display:block;width:min(100%,360px)}
+.wide svg{width:100%;height:auto;display:block}
+.name{font-family:"Baloo 2",sans-serif;font-weight:800;font-size:1.5rem}
+.sentence{font-family:"Baloo 2",sans-serif;font-weight:800;font-size:clamp(1.25rem,5.4vw,1.8rem);text-align:center;line-height:1.25}
+.swatch{display:inline-block;width:120px;height:70px;border:4px solid var(--line);border-radius:14px}
+.sw{display:inline-block;width:46px;height:34px;border:3px solid var(--line);border-radius:8px;vertical-align:middle}
+.opts{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.opts.one{grid-template-columns:1fr}
+.opts.pics .btn{font-size:2.6rem;padding:10px 6px;line-height:1.1}
+.opts.pics .btn .pic{width:70px;height:70px}
+.opts.pics .btn small{display:block;font-size:.85rem}
+.feedback{font-size:1.08rem;line-height:1.5;min-height:1.5em}
+.feedback b.y{color:var(--ok)} .feedback b.n{color:var(--bad)}
+.slots{display:flex;gap:6px;justify-content:center;flex-wrap:wrap}
+.slot{width:40px;height:52px;border-bottom:4px solid var(--line);display:grid;place-items:end center;font-family:"Baloo 2",sans-serif;font-weight:800;font-size:2rem;line-height:1.2}
+.letters{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+.letters .btn{width:54px;height:54px;padding:0;font-size:1.5rem;font-family:"Baloo 2",sans-serif}
+.shake{animation:shake .35s}
+@keyframes shake{25%{transform:translateX(-6px)}50%{transform:translateX(6px)}75%{transform:translateX(-4px)}}
+.result{text-align:center;align-items:center}
+.result .stars{font-size:2.6rem;color:#E0A100;letter-spacing:6px}
+.result .score{font-family:"Baloo 2",sans-serif;font-weight:800;font-size:2.4rem;line-height:1}
+.unlock{background:var(--btn);border:3px dashed var(--accent);border-radius:16px;padding:10px 14px;font-weight:900}
+.tip{margin:0;line-height:1.5;opacity:.85}
+.hero{background:linear-gradient(#CDEBFF,#F1F8E9);border:3px solid var(--line);border-radius:24px;overflow:hidden;margin-bottom:14px}
+.hero svg{display:block;width:100%;height:auto}
+.homebtn{align-self:flex-start;display:inline-block;font:inherit;font-weight:900;font-size:.95rem;padding:8px 14px;border-radius:999px;border:3px solid #1F3320;background:#fff;color:#1F3320;text-decoration:none;box-shadow:0 3px 0 #1F3320}
+[hidden]{display:none!important}
+@media (max-width:430px){ .opts:not(.pics){grid-template-columns:1fr} }
+@media (prefers-reduced-motion:reduce){.shake{animation:none}.progress span{transition:none}}
+</style>
+</head>
+<body>
+<main>
+<a class="homebtn" href="index.html">⟵ Inicio</a>
+  <header class="top">
+    <svg class="mascot" viewBox="0 0 120 100" aria-hidden="true">
+      <path d="M10 92 52 18q8-12 16 0l42 74Z" fill="#8D6E63" stroke="#1F3320" stroke-width="3" stroke-linejoin="round"/>
+      <path d="M42 36 52 18q8-12 16 0l10 18-9 6-9-7-9 7Z" fill="#fff" stroke="#1F3320" stroke-width="3" stroke-linejoin="round"/>
+      <path d="M10 92q30-26 100 0Z" fill="#7CB342" stroke="#1F3320" stroke-width="3" stroke-linejoin="round"/>
+      <circle cx="50" cy="58" r="5" fill="#fff" stroke="#1F3320" stroke-width="2"/><circle cx="70" cy="58" r="5" fill="#fff" stroke="#1F3320" stroke-width="2"/>
+      <circle cx="51" cy="59" r="2.2" fill="#1F3320"/><circle cx="71" cy="59" r="2.2" fill="#1F3320"/>
+      <path d="M52 70q8 7 16 0" fill="none" stroke="#1F3320" stroke-width="3" stroke-linecap="round"/>
+      <path d="M86 8v26" stroke="#1F3320" stroke-width="3" stroke-linecap="round"/><path d="M86 8h18l-5 6 5 6H86" fill="#E53935" stroke="#1F3320" stroke-width="2.5" stroke-linejoin="round"/>
+    </svg>
+    <div>
+      <h1>Peaky’s Map Island</h1>
+      <p class="sub">Unit 2 · Relief and landforms</p>
+    </div>
+    <div class="stats">
+      <span class="pill" id="starTotal">⭐ 0/27</span>
+      <span class="pill" id="gemTotal">💎 0</span>
+    </div>
+  </header>
+
+  <!-- MENÚ -->
+  <section id="menu">
+    <div class="hero" aria-hidden="true">
+      <svg viewBox="0 0 360 120">
+        <circle cx="322" cy="28" r="16" fill="#FFD23F" stroke="#1F3320" stroke-width="2.5"/>
+        <g stroke="#1F3320" stroke-width="2.5" stroke-linejoin="round">
+          <path d="M0 120V84h360v36Z" fill="#4FC3F7"/>
+          <path d="M14 96 70 40q8-8 16 0l50 56Z" fill="#8D6E63"/><path d="M60 50 70 40q8-8 16 0l10 10-8 5-10-6-10 6Z" fill="#fff"/>
+          <path d="M110 96q28-34 56-14 18-16 40 14Z" fill="#9CCC65"/>
+          <path d="M196 96V70h58v26Z" fill="#C8A165"/><path d="M196 70h58" stroke-width="3"/>
+          <path d="M150 96q10 10 24 12t26 12" fill="none" stroke="#1E88E5" stroke-width="4"/>
+          <path d="M270 104q18-14 40-6 14-10 30 4-18 10-36 6-18 6-34-4Z" fill="#7CB342"/>
+          <path d="M300 98q0-18 2-26" fill="none" stroke="#6D4C41" stroke-width="3"/><path d="M302 72q-12-2-16 6M302 72q12-4 16 4M302 72q-4-10-12-10M302 72q6-10 14-8" fill="none" stroke="#2E7D32" stroke-width="3" stroke-linecap="round"/>
+        </g>
+        <text x="16" y="30" font-family="'Baloo 2',Nunito,sans-serif" font-weight="800" font-size="26" fill="#B85C1E" stroke="#1F3320" stroke-width="1">Explore the land!</text>
+      </svg>
+    </div>
+    <div class="album">
+      <p id="nextUnlock"></p>
+      <div class="row" id="stickers"></div>
+      <p id="prizeProg"></p>
+    </div>
+    <div id="exBtns"></div>
+    <div class="grid" id="cards" style="margin-top:14px"></div>
+    <div id="mgCards"></div>
+  </section>
+
+  <!-- JUEGO -->
+  <section id="play" hidden>
+    <div class="bar">
+      <button class="btn small" id="quit">Salir</button>
+      <div class="progress"><span id="prog"></span></div>
+      <span id="count" style="font-weight:900">1/8</span>
+    </div>
+    <div class="panel" style="margin-top:14px">
+      <div class="qhead">
+        <p class="qlabel" id="qLabel"></p>
+        <button class="btn speak" id="speakBtn" aria-label="Escuchar">🔊</button>
+      </div>
+      <div class="display" id="disp"></div>
+      <div id="opts"></div>
+      <div class="feedback" id="fb" aria-live="polite"></div>
+      <button class="btn go" id="next" hidden>Next ➜</button>
+    </div>
+  </section>
+
+  <!-- RESULTADO -->
+  <section id="result" hidden>
+    <div class="panel result">
+      <div class="stars" id="rStars"></div>
+      <div class="score" id="rScore"></div>
+      <p id="rMsg" style="margin:0;font-size:1.15rem;font-weight:900"></p>
+      <div class="unlock" id="rUnlock" hidden></div>
+      <p class="tip" id="rTip"></p>
+      <div style="display:flex;gap:10px;flex-wrap:wrap;justify-content:center">
+        <button class="btn go" id="prize" hidden>Jugar al premio</button>
+        <button class="btn go" id="again">Jugar otra vez</button>
+        <button class="btn" id="toMenu">Volver a la isla</button>
+      </div>
+    </div>
+  </section>
+</main>
+<div class="floor" aria-hidden="true"></div>
+
+<script>
+const $ = id => document.getElementById(id);
+const rnd = a => a[Math.floor(Math.random()*a.length)];
+const shuffle = a => { a=[...a]; for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];} return a; };
+const pick = (a,n) => shuffle(a).slice(0,n);
+
+/* ---------- VOZ ---------- */
+const canSpeak = !!(window.Android&&(Android.speakLang||Android.speak)) || "speechSynthesis" in window;
+const speak = t => CEVA.speak(t,"en-GB");
+if("speechSynthesis" in window){ try{ speechSynthesis.getVoices(); speechSynthesis.onvoiceschanged=()=>{}; }catch(e){} }
+
+/* ---------- DIBUJOS DE LOS PAISAJES (landforms) ---------- */
+const K='stroke="#1F3320" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"';
+const SEA='#4FC3F7', LAND='#8BC34A', ROCK='#A1887F', SKY='#E1F5FE';
+const DRAW={
+  plain:`<rect x="2" y="2" width="60" height="60" rx="6" fill="${SKY}"/><path d="M2 36h60v20q0 6-6 6H8q-6 0-6-6Z" fill="${LAND}" ${K}/><path d="M10 46l2-5 2 5M24 52l2-5 2 5M40 44l2-5 2 5M52 52l2-5 2 5M32 40l2-4 2 4" fill="none" stroke="#2E7D32" stroke-width="2"/><circle cx="50" cy="14" r="6" fill="#FFD23F"/>`,
+  plateau:`<rect x="2" y="2" width="60" height="60" rx="6" fill="${SKY}"/><path d="M2 50h10V22h40v28h10v6q0 6-6 6H8q-6 0-6-6Z" fill="#C8A165" ${K}/><path d="M12 22h40v5H12Z" fill="${LAND}" ${K}/><path d="M18 36h12M34 42h12M20 46h8" stroke="#8D6E63" stroke-width="2"/><circle cx="22" cy="17" r="4" fill="#2E7D32"/><circle cx="42" cy="17" r="4" fill="#2E7D32"/>`,
+  mountain:`<rect x="2" y="2" width="60" height="60" rx="6" fill="${SKY}"/><path d="M4 58 30 10l28 48Z" fill="${ROCK}" ${K}/><path d="M23 23l7-13 7 13-4 3-3-3-3 3Z" fill="#fff" ${K}/><path d="M4 58h54" ${K}/>`,
+  hill:`<rect x="2" y="2" width="60" height="60" rx="6" fill="${SKY}"/><path d="M2 56q14-30 30-10 14-22 30 2v8q0 6-6 6H8q-6 0-6-6Z" fill="${LAND}" ${K}/><circle cx="48" cy="14" r="6" fill="#FFD23F"/>`,
+  canyon:`<rect x="2" y="2" width="60" height="60" rx="6" fill="${SKY}"/><path d="M2 18h20l4 12 2 26H2Z" fill="#D9824A" ${K}/><path d="M62 18H42l-4 14-2 24h26Z" fill="#D9824A" ${K}/><path d="M26 56h12" stroke="#1E88E5" stroke-width="5"/><path d="M6 28h12M8 40h14M46 28h12M44 42h14" stroke="#A0522D" stroke-width="2"/>`,
+  valley:`<rect x="2" y="2" width="60" height="60" rx="6" fill="${SKY}"/><path d="M2 14 20 40q12 10 24 0L62 14v42q0 6-6 6H8q-6 0-6-6Z" fill="${LAND}" ${K}/><path d="M24 62q4-10 8-14t6-10" fill="none" stroke="#1E88E5" stroke-width="4"/><path d="M8 32v6M54 30v6" stroke="#2E7D32" stroke-width="5"/>`,
+  island:`<rect x="2" y="2" width="60" height="60" rx="6" fill="${SEA}"/><path d="M12 44q4-12 20-12t20 12q-8 6-20 6t-20-6Z" fill="#F2D59B" ${K}/><path d="M16 42q4-8 16-8t16 8q-6 4-16 4t-16-4Z" fill="${LAND}"/><path d="M34 40q0-12 2-18" fill="none" stroke="#6D4C41" stroke-width="3"/><path d="M36 22q-8-2-12 4M36 22q8-3 12 3M36 22q-2-7-8-8" fill="none" stroke="#2E7D32" stroke-width="3" stroke-linecap="round"/>`,
+  peninsula:`<rect x="2" y="2" width="60" height="60" rx="6" fill="${SEA}"/><path d="M2 8h12v14q16-2 28 4t10 20q-4 12-18 10t-18-14q-4-6-14-4Z" fill="${LAND}" ${K}/><path d="M2 8h12v14q-6 0-12 2Z" fill="${LAND}"/>`,
+  isthmus:`<rect x="2" y="2" width="60" height="60" rx="6" fill="${SEA}"/><path d="M4 6h24q6 6 2 14-2 4-2 12t4 8q10 2 14 8t16 4v8H6q-4-8 0-14t12-4q6-2 6-10t-4-12q-4-6-16-6Z" fill="${LAND}" ${K}/>`,
+  delta:`<rect x="2" y="2" width="60" height="60" rx="6" fill="${SEA}"/><path d="M2 2h60v18q-14 6-22 22-4 10-8 20H2Z" fill="${LAND}" ${K}/><path d="M50 2q-4 10-10 14-6 4-8 10M32 26q-8 6-14 20M32 26q-2 14-4 30M32 26q4 12 2 30M32 26q-14 4-24 18" fill="none" stroke="#1E88E5" stroke-width="3"/>`
+};
+const svg = n => `<svg viewBox="0 0 64 64" aria-hidden="true">${DRAW[n]}</svg>`;
+const pic = (e) => DRAW[e]?`<span class="pic">${svg(e)}</span>`:`<span class="big">${e}</span>`;
+const smallPic = (e) => DRAW[e]?`<span class="pic" style="width:56px;height:56px">${svg(e)}</span>`:`<span style="font-size:2.4rem">${e}</span>`;
+
+/* ---------- DATOS · Unit 2 Relief and landforms ---------- */
+/* Paisajes: [español, definición en inglés] */
+const LAND_F={
+  plain:["llanura","a large area of flat land"],
+  plateau:["meseta","a large area of flat land that is high up"],
+  mountain:["montaña","a large, tall, rocky area of land that comes up out of the earth’s surface"],
+  hill:["colina","an area of land that is higher than the land around it, but lower than a mountain"],
+  canyon:["cañón","a large crack in the earth formed by a river or earthquakes"],
+  valley:["valle","low land between hills or mountains. It often has got a river"],
+  island:["isla","an area of land that is completely surrounded by water"],
+  peninsula:["península","an area of land that is almost surrounded by water"],
+  isthmus:["istmo","a narrow strip of land that joins two bigger areas of land"],
+  delta:["delta","low, flat land that is formed at the mouth of a river"]
+};
+const LANDS=Object.keys(LAND_F);
+const art=w=>/^[aeiou]/.test(w)?"an":"a";
+/* Ejemplos de España */
+const SPAIN=[
+  ["The Meseta Central is a…","plateau","La Meseta Central, en el centro de España, es una meseta: tierra llana y alta."],
+  ["The Pyrenees are…","mountains","Los Pirineos son montañas entre España y Francia."],
+  ["Tenerife and Mallorca are…","islands","Tenerife (Canarias) y Mallorca (Baleares) son islas: tienen agua alrededor."],
+  ["Spain and Portugal are on the Iberian…","Peninsula","La Península Ibérica tiene agua casi por todas partes, menos por los Pirineos."],
+  ["The Ebro River forms a… at its mouth.","delta","El delta del Ebro está en Tarragona, donde el río llega al mar."],
+  ["The Guadalquivir River flows through a big…","valley","El valle del Guadalquivir es tierra baja entre montañas."]
+];
+
+/* Leyenda del mapa de relieve */
+const ONES=["zero","one","two","three","four","five","six","seven","eight","nine","ten","eleven","twelve","thirteen","fourteen","fifteen","sixteen","seventeen","eighteen","nineteen"];
+const TENS=["","","twenty","thirty","forty","fifty","sixty","seventy","eighty","ninety"];
+function num(n){
+  if(n<20) return ONES[n];
+  if(n<100) return TENS[Math.floor(n/10)]+(n%10?"-"+ONES[n%10]:"");
+  if(n<1000) return ONES[Math.floor(n/100)]+" hundred"+(n%100?" and "+num(n%100):"");
+  const r=n%1000; return num(Math.floor(n/1000))+" thousand"+(r?(r<100?" and ":" ")+num(r):"");
+}
+const KEYB=[
+  {c:"#2E7D32",n:"dark green",lo:0,hi:200},
+  {c:"#9CCC65",n:"light green",lo:200,hi:500},
+  {c:"#FFE14D",n:"yellow",lo:500,hi:1000},
+  {c:"#FB8C00",n:"orange",lo:1000,hi:2000},
+  {c:"#8D4A2B",n:"brown",lo:2000,hi:null}
+];
+const bandTxt=b=>b.hi==null?`more than ${b.lo} m`:`${b.lo} – ${b.hi} m`;
+const bandWords=b=>b.hi==null?`more than ${num(b.lo)} metres above sea level`:`between ${num(b.lo)} and ${num(b.hi)} metres above sea level`;
+const sw=b=>`<span class="sw" style="background:${b.c}"></span>`;
+/* Más rangos para leer con letras (como en el libro) */
+const RANGES=[[0,200],[200,500],[500,1000],[1000,2000],[100,300],[300,400],[600,800],[1500,2500],[2000,3000],[400,700]];
+const rangeWords=(a,b)=>`between ${num(a)} and ${num(b)} metres above sea level`;
+
+/* Datos de mapas (relieve y curvas de nivel) */
+const MAPQ=[
+  {q:"A relief map uses different colours to show…",a:"high and low land",o:["high and low land","hot and cold places","towns and roads"],e:"Un mapa de relieve usa colores para enseñar la tierra alta y la tierra baja."},
+  {q:"On a relief map, low land is usually…",a:"green",o:["green","brown","blue"],e:"La tierra baja suele ser verde."},
+  {q:"On a relief map, very high land is usually…",a:"brown",o:["brown","green","blue"],e:"La tierra muy alta suele ser marrón."},
+  {q:"On a relief map, rivers are…",a:"blue lines",o:["blue lines","green lines","brown lines"],e:"Los ríos son líneas azules."},
+  {q:"On a relief map, the ocean is…",a:"blue",o:["blue","green","yellow"],e:"El océano es azul."},
+  {q:"The key shows…",a:"the height of the land for each colour",o:["the height of the land for each colour","the names of the rivers","the time"],e:"La leyenda (key) dice la altura de la tierra de cada color."},
+  {q:"We measure the height of the land in…",a:"metres above sea level",o:["metres above sea level","degrees Celsius","kilos"],e:"La altura se mide en metros sobre el nivel del mar (m above sea level)."},
+  {q:"Contour lines show…",a:"how high the land is",o:["how high the land is","where the rivers are","how hot it is"],e:"Las curvas de nivel (contour lines) dicen lo alta que es la tierra."},
+  {q:"Maps that use contour lines are called…",a:"topographic maps",o:["topographic maps","relief maps","weather maps"],e:"Los mapas con curvas de nivel se llaman mapas topográficos."},
+  {q:"On a topographic map, the smallest circle is…",a:"the highest part",o:["the highest part","the lowest part","the sea"],e:"El círculo más pequeño es la parte más alta: la cima."},
+  {q:"The area between two contour lines is…",a:"a similar height",o:["a similar height","very different heights","under the sea"],e:"Entre dos curvas de nivel, la tierra tiene una altura parecida."},
+  {q:"Contour lines very close together show…",a:"a steep slope",o:["a steep slope","a gentle slope","a river"],e:"Si las líneas están muy juntas, la cuesta es muy empinada (steep)."}
+];
+const TF=[
+  ["On a relief map, low land is brown.",false,"On a relief map, low land is green."],
+  ["On a relief map, rivers are blue lines.",true],
+  ["The key shows the height of the land for each colour.",true],
+  ["The smallest circle on a topographic map is the lowest part.",false,"The smallest circle is the highest part."],
+  ["Contour lines show how high the land is.",true],
+  ["An island is completely surrounded by water.",true],
+  ["A plateau is low land between mountains.",false,"A plateau is a large area of flat land that is high up."],
+  ["A hill is higher than a mountain.",false,"A hill is lower than a mountain."],
+  ["A delta is formed at the mouth of a river.",true],
+  ["A peninsula is completely surrounded by water.",false,"A peninsula is almost surrounded by water."],
+  ["A plain is a large area of flat land.",true],
+  ["A canyon is a large crack in the earth.",true]
+];
+
+/* ---------- MAPA TOPOGRÁFICO (curvas de nivel) ---------- */
+const HEIGHTS=[0,100,200,300,400];
+const RINGS=[[96,54],[76,43],[56,32],[37,21],[18,10]];
+const RCOL=["#D6EFB8","#BFE39A","#A6D67C","#8CC960","#72BC45"];
+function contourSVG(pts){
+  const cx=110,cy=64;
+  let s=`<svg viewBox="0 0 220 128" aria-hidden="true"><rect width="220" height="128" rx="10" fill="${SEA}"/>`;
+  RINGS.forEach(([rx,ry],i)=>{ s+=`<ellipse cx="${cx+i*3}" cy="${cy-i*1.5}" rx="${rx}" ry="${ry}" fill="${RCOL[i]}" stroke="#1F3320" stroke-width="1.8"/>`; });
+  RINGS.forEach(([rx,ry],i)=>{ s+=`<text x="${cx+i*3}" y="${(cy-i*1.5-ry+3).toFixed(1)}" font-size="8" font-weight="800" font-family="Nunito,sans-serif" fill="#1F3320" stroke="${RCOL[i]}" stroke-width="3" paint-order="stroke" text-anchor="middle">${HEIGHTS[i]} m</text>`; });
+  (pts||[]).forEach(p=>{ const [rx,ry]=RINGS[p.r], x=cx+p.r*3+rx*Math.cos(p.t), y=cy-p.r*1.5+ry*Math.sin(p.t);
+    s+=`<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="3.4" fill="#E53935" stroke="#1F3320" stroke-width="1.5"/><text x="${(x-4).toFixed(1)}" y="${(y-6).toFixed(1)}" font-size="13" font-weight="900" font-family="Nunito,sans-serif" fill="#1F3320" stroke="#fff" stroke-width="3" paint-order="stroke">${p.l}</text>`; });
+  return s+"</svg>";
+}
+/* ángulos lejos de las etiquetas (arriba) */
+const ANG=[0,Math.PI*.2,Math.PI*.4,Math.PI*.6,Math.PI*.8,Math.PI,Math.PI*1.2,Math.PI*1.8];
+const randPts=n=>{ const rs=pick([0,1,2,3,4],n), as=pick(ANG,n); return rs.map((r,i)=>({r,t:as[i],l:"ABC"[i]})); };
+
+/* Mapas de 1, 2 o 3 picos y su perfil */
+const PEAKS={1:[[110,62]],2:[[72,62],[148,60]],3:[[64,70],[112,44],[160,74]]};
+function peaksSVG(n,steep){
+  const ctr=PEAKS[n]; let s=`<svg viewBox="0 0 220 124" aria-hidden="true"><rect width="220" height="124" rx="10" fill="${SEA}"/>`;
+  s+=`<ellipse cx="110" cy="62" rx="${n===1?70:100}" ry="${n===1?52:54}" fill="${RCOL[0]}" stroke="#1F3320" stroke-width="1.8"/>`;
+  const k=steep?[24,19,14,9,4]:n===1?[46,34,22,10]:[28,20,12,4];
+  ctr.forEach(([x,y])=>k.forEach((r,i)=>{ s+=`<ellipse cx="${x}" cy="${y}" rx="${r}" ry="${r*.8}" fill="${RCOL[Math.min(i+1,4)]}" stroke="#1F3320" stroke-width="1.6"/>`; }));
+  return s+"</svg>";
+}
+function profileSVG(n){
+  const xs={1:[60],2:[38,82],3:[28,60,92]}[n], hs={1:[8],2:[12,26],3:[22,10,30]}[n];
+  let d="M4 56"; xs.forEach((x,i)=>{ const h=hs[i]; d+=` Q${x-10} ${h} ${x} ${h} Q${x+10} ${h} ${x+(i<xs.length-1?(xs[i+1]-x)/2:16)} ${i<xs.length-1?42:56}`; });
+  d+=" L116 56 Z";
+  return `<svg viewBox="0 0 120 64" aria-hidden="true"><rect width="120" height="64" rx="8" fill="${SKY}"/><rect y="52" width="120" height="12" fill="${SEA}"/><path d="${d}" fill="${LAND}" stroke="#1F3320" stroke-width="2.5" stroke-linejoin="round"/></svg>`;
+}
+const NPK={1:"one mountain",2:"two mountains",3:"three mountains"};
+
+const SPELL=["plain","hill","valley","island","delta","canyon","river","ocean","map","key","brown","green","plateau"];
+const SPELL_PIC={plain:"plain",hill:"hill",valley:"valley",island:"island",delta:"delta",canyon:"canyon",river:"🏞️",ocean:"🌊",map:"🗺️",key:"🔑",brown:"🟫",green:"🟩",plateau:"plateau"};
+const SPELL_ES={plain:"llanura",hill:"colina",valley:"valle",island:"isla",delta:"delta",canyon:"cañón",river:"río",ocean:"océano",map:"mapa",key:"leyenda (también llave)",brown:"marrón",green:"verde",plateau:"meseta"};
+
+const say = t => `<button class="btn go" data-say="${t}" style="font-size:2rem;padding:16px 28px">🔊 Listen</button>`;
+const opt = a => a.map(x=>({html:x,val:x}));
+
+/* ---------- GENERADORES ---------- */
+const GEN={
+  landforms(){
+    if(Math.random()<.3){ /* ¿cuál es…? con dibujos */
+      const good=rnd(LANDS), bad=pick(LANDS.filter(x=>x!==good),3);
+      return {key:"lx"+good,label:`Find the ${good}. Busca: ${LAND_F[good][0]}.`,pics:true,ask:`Find the ${good}.`,
+        display:`<div class="sentence">Which one is ${art(good)} <u>${good}</u>?</div>`,
+        options:shuffle([good,...bad]).map(o=>({html:smallPic(o),val:o})),answer:good,say:`This is ${art(good)} ${good}.`,
+        explain:`<b>${good}</b> (${LAND_F[good][0]}): ${LAND_F[good][1]}.`};
+    }
+    const t=rnd(LANDS), bad=pick(LANDS.filter(x=>x!==t),3);
+    return {key:"l"+t,label:"What is it? ¿Qué paisaje es?",ask:"What is it?",display:pic(t),
+      options:shuffle([t,...bad]).map(x=>({html:x,val:x})),answer:t,say:`It’s ${art(t)} ${t}.`,
+      explain:`<b>${t}</b> = ${LAND_F[t][0]}: ${LAND_F[t][1]}.`};
+  },
+  defs(){
+    if(Math.random()<.3){
+      const [q,a,e]=rnd(SPAIN), o=a==="Peninsula"?["Peninsula","Island","Isthmus"]:shuffle([a,...pick(["plateau","mountains","islands","delta","valley","canyon","plain"].filter(x=>x!==a),2)]);
+      return {key:"sp"+q,label:"Spain! Elige la respuesta.",ask:q,display:`<span class="big">🇪🇸</span><div class="sentence">${q}</div>`,one:true,
+        options:shuffle(o).map(x=>({html:x,val:x})),answer:a,say:q.replace("…"," "+a),explain:e};
+    }
+    const t=rnd(LANDS), bad=pick(LANDS.filter(x=>x!==t),3), d=LAND_F[t][1];
+    return {key:"d"+t,label:"Read and choose. ¿Qué paisaje es?",ask:`${d[0].toUpperCase()+d.slice(1)}.`,display:`<div class="sentence">“${d[0].toUpperCase()+d.slice(1)}.”</div>`,
+      options:shuffle([t,...bad]).map(x=>({html:x,val:x})),answer:t,say:`${art(t)[0].toUpperCase()+art(t).slice(1)} ${t} is ${d}.`,
+      explain:`Es ${art(t)==="an"?"an":"a"} <b>${t}</b> (${LAND_F[t][0]}).`};
+  },
+  colours(){
+    const r=Math.random();
+    if(r<.45){ /* color → altura */
+      const b=rnd(KEYB);
+      return {key:"cb"+b.n,label:"Look at the key. ¿Qué altura es este color?",ask:"How high is the land with this colour?",
+        display:`<span class="swatch" style="background:${b.c}"></span><span class="name">${b.n}</span>`,
+        options:KEYB.map(x=>({html:bandTxt(x),val:x.n})),answer:b.n,one:false,say:`${b.n}: ${bandWords(b)}.`,
+        explain:`${sw(b)} <b>${b.n}</b> = ${bandTxt(b)}. ${b.lo<200?"Tierra baja.":b.lo>=2000?"Tierra muy alta: ¡grandes montañas!":""}`};
+    }
+    if(r<.85){ /* altura → color */
+      const b=rnd(KEYB);
+      return {key:"bc"+b.n,label:"Which colour shows this height? ¿Qué color es?",pics:true,ask:bandWords(b),
+        display:`<div class="sentence">${bandTxt(b)}</div>`,
+        options:KEYB.map(x=>({html:`<span class="sw" style="width:60px;height:44px;background:${x.c}"></span><small>${x.n}</small>`,val:x.n})),answer:b.n,say:`${bandWords(b)}: ${b.n}.`,
+        explain:`${bandTxt(b)} → ${sw(b)} <b>${b.n}</b>.`};
+    }
+    const q=rnd(MAPQ.slice(1,5));
+    return {key:"cm"+q.q,label:"Choose. Elige la respuesta.",ask:q.q,display:`<div class="sentence">${q.q}</div>`,one:true,
+      options:shuffle(q.o).map(x=>({html:x,val:x})),answer:q.a,say:q.q.replace("…"," "+q.a)+".",explain:q.e};
+  },
+  numbers(){
+    const [a,b]=rnd(RANGES), good=rangeWords(a,b);
+    const wrong=[rangeWords(a,b*10>3000?b+100:b*10),rangeWords(a===0?100:a*10>3000?a+100:a*10,b),`between ${num(a)} and ${num(b)} metres below sea level`];
+    const listen=canSpeak&&Math.random()<.4;
+    if(listen){
+      const alts=pick(RANGES.filter(x=>x[0]!==a||x[1]!==b),3).map(x=>`${x[0]} – ${x[1]} m`);
+      return {key:"nl"+a+b,label:"Listen! ¿Qué altura oyes?",autoSay:true,ask:good,display:say(good),
+        options:shuffle([`${a} – ${b} m`,...alts]).map(x=>({html:x,val:x})),answer:`${a} – ${b} m`,say:good,
+        explain:`${a} – ${b} m = <i>${good}</i>.`};
+    }
+    return {key:"n"+a+b,label:"How do we read it? ¿Cómo se lee?",one:true,ask:"How do we read it?",display:`<div class="sentence">${a} – ${b} m</div>`,
+      options:shuffle([good,...new Set(wrong)]).slice(0,4).map(x=>({html:x,val:x})),answer:good,say:good,
+      explain:`Leemos: <b>between</b> + número + <b>and</b> + número + <b>metres above sea level</b>. Above = por encima.`};
+  },
+  contour(){
+    const r=Math.random();
+    if(r<.4){
+      const p=randPts(1)[0], a=`${HEIGHTS[p.r]} m`;
+      return {key:"ch"+p.r+p.t,label:"How high is point A? ¿A qué altura está?",ask:"How high is point A?",
+        display:`<span class="wide">${contourSVG([p])}</span>`,
+        options:HEIGHTS.slice(0,5).map(h=>({html:`${h} m`,val:`${h} m`})),answer:a,say:`A is ${num(HEIGHTS[p.r])} metres above sea level.`,
+        explain:`El punto A está en la línea de <b>${a}</b>. A is ${a} above sea level.`};
+    }
+    if(r<.8){
+      const pts=randPts(3), hi=Math.random()<.6, best=[...pts].sort((x,y)=>hi?y.r-x.r:x.r-y.r)[0];
+      return {key:"cp"+pts.map(p=>p.r).join()+hi,label:hi?"Which point is the highest? ¿Cuál está más alto?":"Which point is the lowest? ¿Cuál está más bajo?",
+        ask:hi?"Which point is the highest?":"Which point is the lowest?",display:`<span class="wide">${contourSVG(pts)}</span>`,
+        options:opt(["A","B","C"]),answer:best.l,say:`${best.l} is the ${hi?"highest":"lowest"}. It’s ${num(HEIGHTS[best.r])} metres above sea level.`,
+        explain:pts.map(p=>`${p.l} = ${HEIGHTS[p.r]} m`).join(" · ")+`. ${hi?"Cuanto más pequeño el círculo, más alto.":"Las líneas de fuera son las más bajas."}`};
+    }
+    const q=rnd(MAPQ.slice(7));
+    return {key:"cq"+q.q,label:"Choose. Elige la respuesta.",ask:q.q,display:`<div class="sentence">${q.q}</div>`,one:true,
+      options:shuffle(q.o).map(x=>({html:x,val:x})),answer:q.a,say:q.q.replace("…"," "+q.a)+".",explain:q.e};
+  },
+  shapes(){
+    if(Math.random()<.25){
+      const steep=Math.random()<.5;
+      return {key:"ss"+steep,label:"Steep or gentle? ¿Cuesta empinada o suave?",ask:"Is this slope steep or gentle?",
+        display:`<span class="wide">${peaksSVG(1,steep)}</span>`,options:opt(["steep slope","gentle slope"]),answer:steep?"steep slope":"gentle slope",
+        say:steep?"The lines are close together. It’s a steep slope.":"The lines are far apart. It’s a gentle slope.",
+        explain:steep?"Líneas muy <b>juntas</b> → cuesta muy empinada (steep).":"Líneas <b>separadas</b> → cuesta suave (gentle)."};
+    }
+    const n=rnd([1,2,3]);
+    return {key:"sh"+n+Math.random().toFixed(1),label:"Which landform matches the map? ¿Qué dibujo es?",pics:true,ask:"Which landform matches the map?",
+      display:`<span class="wide">${peaksSVG(n,false)}</span>`,
+      options:[1,2,3].map(k=>({html:`<span class="pic" style="width:96px;height:52px">${profileSVG(k)}</span>`,val:String(k)})),answer:String(n),
+      say:`The map shows ${NPK[n]}.`,explain:`Hay <b>${n}</b> grupo${n>1?"s":""} de círculos → ${n} cima${n>1?"s":""} (${NPK[n]}). Cada círculo pequeño es una cima.`};
+  },
+  mixed(){
+    if(Math.random()<.5){
+      const [s,v,fix]=rnd(TF), a=v?"True":"False";
+      return {key:"tf"+s,label:"True or false? ¿Verdadero o falso?",ask:s,display:`<div class="sentence">${s}</div>`,
+        options:opt(["True","False"]),answer:a,say:v?s:fix,explain:v?"Es verdad.":`Es falso. Lo correcto: <b>${fix}</b>`};
+    }
+    const q=rnd(MAPQ);
+    return {key:"mq"+q.q,label:"Choose. Elige la respuesta.",ask:q.q,display:`<div class="sentence">${q.q}</div>`,one:true,
+      options:shuffle(q.o).map(x=>({html:x,val:x})),answer:q.a,say:q.q.replace("…"," "+q.a)+".",explain:q.e};
+  }
+};
+
+const GAMES=[
+  {id:"landforms",ic:"⛰️",name:"Landforms",topic:"mountain, valley, island…"},
+  {id:"defs",     ic:"📖",name:"What is it?",topic:"definitions · Spain"},
+  {id:"colours",  ic:"🗺️",name:"Relief map key",topic:"green, yellow, brown…"},
+  {id:"numbers",  ic:"🔢",name:"Read the key",topic:"between … and … metres"},
+  {id:"contour",  ic:"🧭",name:"Contour lines",topic:"How high is point A?"},
+  {id:"shapes",   ic:"🏔️",name:"Map to landform",topic:"1, 2 or 3 mountains · steep"},
+  {id:"mixed",    ic:"✅",name:"True or false?",topic:"Maps and landforms"},
+  {id:"spell",    ic:"🔤",name:"Listen & spell",topic:"Escucha y escribe"},
+  {id:"final",    ic:"🏆",name:"Explorer challenge",topic:"Reto final: de todo"}
+];
+const TIPS={
+  landforms:"Island = agua por todos lados. Peninsula = agua casi por todos lados. Isthmus = tira estrecha que une dos tierras.",
+  defs:"Plain = llana y baja. Plateau = llana pero alta. Valley = tierra baja entre montañas.",
+  colours:"Verde = tierra baja. Amarillo = 500–1000 m. Naranja = 1000–2000 m. Marrón = más de 2000 m.",
+  numbers:"200 – 500 m = between two hundred and five hundred metres above sea level.",
+  contour:"El círculo más pequeño es lo más alto. Mira el número de la línea donde está el punto.",
+  shapes:"Cuenta los grupos de círculos: cada grupo es una montaña. Líneas juntas = empinado.",
+  mixed:"Relief map = colores. Topographic map = curvas de nivel (contour lines).",
+  spell:"Escucha la palabra y toca las letras en orden.",
+  final:"Si fallas algo, vuelve a ese juego y repásalo."
+};
+
+/* ---------- HITOS ---------- */
+const MILES=[3,6,9,12,15,18,21,24,27].map((at,i)=>({at,st:["🗺️","⛰️","🏝️","🏞️","🌋","🧭","🏜️","🌄","👑"][i]}));
+
+/* ---------- ESTADO ---------- */
+const KEY="reliefScience4_v1_"+PROFILE;
+let save={best:{},perfect:{}};
+try{ const s=JSON.parse(STORE.get(KEY)); if(s) save=Object.assign(save,s); }catch(e){}
+const persist=()=>STORE.set(KEY,JSON.stringify(save));
+const totalStars=()=>GAMES.reduce((a,g)=>a+(save.best[g.id]||0),0);
+const isOpen=i=>i===0||(save.best[GAMES[i-1].id]||0)>=1;
+const starStr=n=>"★".repeat(n)+"☆".repeat(3-n);
+const starsFor=(s,t)=>{const p=s/t;return p>=.9?3:p>=.7?2:p>=.4?1:0;};
+
+function renderMenu(){
+  const tot=totalStars();
+  $("starTotal").textContent=`⭐ ${tot}/27`;
+  $("gemTotal").textContent=`💎 ${CEVA.wallet(PROFILE)}`;
+  $("stickers").innerHTML=MILES.map(m=>tot>=m.at?`<span>${m.st}</span>`:`<span class="lock">🔒</span>`).join("");
+  const nx=MILES.find(m=>tot<m.at);
+  $("nextUnlock").textContent=nx?`Álbum del explorador · Siguiente pegatina con ${nx.at}⭐ (te faltan ${nx.at-tot})`:"Álbum completo. ¡Eres un gran explorador!";
+  const done=GAMES.filter(g=>save.perfect[g.id]).length;
+  $("prizeProg").textContent=`Premio: ${done}/${GAMES.length} juegos sin fallos`+(save.vueltas?` · Vueltas completadas: ${save.vueltas}`:"")+` · Cada estrella = 1 💎 · Al terminar, ¡eliges tú el juego!`;
+  const box=$("cards"); box.innerHTML="";
+  GAMES.forEach((g,i)=>{
+    const open=isOpen(i), b=document.createElement("button");
+    b.className="card"+(open?"":" locked");
+    b.innerHTML=`<span class="ic">${open?g.ic:"🔒"}</span><span><b>${g.name}</b><small>${open?g.topic:"Consigue 1⭐ en el anterior"}</small>
+      <span class="st">${starStr(save.best[g.id]||0)}${save.perfect[g.id]?" ✔":""}</span></span>`;
+    if(open) b.onclick=()=>start(g.id); else b.disabled=true;
+    box.appendChild(b);
+  });
+  MiniGames.renderCards($("mgCards"));
+  if(window.Extras) Extras.renderButtons($("exBtns"));
+}
+function show(id){ ["menu","play","result"].forEach(s=>$(s).hidden=s!==id); window.scrollTo(0,0); }
+
+/* ---------- PARTIDA ---------- */
+let S=null;
+function buildQs(kinds,n){
+  const used=new Set(), qs=[]; let tries=0;
+  while(qs.length<n&&tries<500){ tries++; const q=GEN[rnd(kinds)](); if(used.has(q.key)) continue; used.add(q.key); qs.push(q); }
+  while(qs.length<n) qs.push(GEN[rnd(kinds)]());
+  return qs;
+}
+function start(id){
+  S={id,i:0,score:0,answered:false,before:totalStars()};
+  if(id==="spell"){ S.words=pick(SPELL,5); S.total=5; }
+  else if(id==="final"){ S.qs=buildQs(["landforms","defs","colours","numbers","contour","shapes","mixed"],10); S.total=10; }
+  else { S.qs=buildQs([id],8); S.total=8; }
+  show("play"); render();
+}
+function render(){
+  $("count").textContent=`${S.i+1}/${S.total}`;
+  $("prog").style.width=(S.i/S.total*100)+"%";
+  $("fb").innerHTML=""; $("next").hidden=true; S.answered=false;
+  if(S.id==="spell") return renderSpell();
+  const q=S.qs[S.i];
+  $("qLabel").textContent=q.label;
+  $("speakBtn").hidden=!canSpeak||!q.ask; $("speakBtn").onclick=()=>speak(q.ask);
+  $("disp").innerHTML=q.display;
+  $("disp").querySelectorAll("[data-say]").forEach(b=>b.onclick=()=>speak(b.dataset.say));
+  const o=$("opts"); o.innerHTML="";
+  o.className="opts"+(q.pics?" pics":"")+(q.one?" one":"");
+  q.options.forEach(op=>{ const b=document.createElement("button"); b.className="btn"; b.innerHTML=op.html; b.dataset.val=op.val; b.onclick=()=>choose(op.val,b); o.appendChild(b); });
+  if(q.autoSay) speak(q.say);
+}
+function choose(val,btn){
+  if(S.answered) return; S.answered=true;
+  const q=S.qs[S.i], ok=val===q.answer;
+  [...$("opts").children].forEach(b=>{ b.disabled=true; if(b.dataset.val===q.answer) b.classList.add("ok"); });
+  if(!ok) btn.classList.add("bad","shake"); else S.score++;
+  $("fb").innerHTML=(ok?'<b class="y">Great explorer! 🧭</b> ':'<b class="n">Oops!</b> ')+q.explain;
+  speak(q.say);
+  $("next").hidden=false; $("next").focus();
+}
+
+/* escucha y deletrea */
+function renderSpell(){
+  const w=S.words[S.i]; S.pos=0; S.miss=false;
+  $("qLabel").textContent="Listen and spell. Escucha y toca las letras en orden.";
+  $("speakBtn").hidden=!canSpeak; $("speakBtn").onclick=()=>speak(w);
+  $("disp").innerHTML=`${pic(SPELL_PIC[w])}${canSpeak?say(w):`<div class="sentence">${SPELL_ES[w]}</div>`}<div class="slots" id="slots">${w.split("").map(()=>`<span class="slot"></span>`).join("")}</div>`;
+  $("disp").querySelectorAll("[data-say]").forEach(b=>b.onclick=()=>speak(b.dataset.say));
+  const o=$("opts"); o.className="letters";
+  let letters=shuffle(w.split("")); if(letters.join("")===w&&w.length>1) letters=shuffle(letters);
+  o.innerHTML=letters.map(l=>`<button class="btn" data-l="${l}">${l}</button>`).join("");
+  o.querySelectorAll("button").forEach(b=>b.onclick=()=>tapLetter(b));
+  speak(w);
+}
+function tapLetter(b){
+  if(S.answered||b.disabled) return;
+  const w=S.words[S.i];
+  if(b.dataset.l===w[S.pos]){
+    $("slots").children[S.pos].textContent=b.dataset.l; b.disabled=true; b.style.visibility="hidden"; S.pos++;
+    if(S.pos===w.length){
+      S.answered=true; if(!S.miss) S.score++;
+      $("fb").innerHTML=(!S.miss?'<b class="y">Amazing!</b> ':'<b class="y">Well done!</b> ')+`“${w}” = ${SPELL_ES[w]}.`;
+      speak(w); $("next").hidden=false; $("next").focus();
+    }
+  } else {
+    S.miss=true; b.classList.remove("shake"); void b.offsetWidth; b.classList.add("shake","bad");
+    setTimeout(()=>b.classList.remove("bad"),450);
+    $("fb").innerHTML='<b class="n">Esa no va ahora.</b> Pulsa 🔊 y escucha otra vez.';
+  }
+}
+
+function next(){ S.i++; if(S.i>=S.total) return finish(); render(); }
+function finish(){
+  $("prog").style.width="100%";
+  const st=starsFor(S.score,S.total);
+  save.best[S.id]=Math.max(save.best[S.id]||0,st);
+  save.gems=(save.gems||0)+st;
+  const perfect=S.score===S.total; if(perfect) save.perfect[S.id]=true;
+  persist();
+  $("rStars").textContent=starStr(st);
+  $("rScore").textContent=`${S.score}/${S.total}`;
+  const after=totalStars(), news=MILES.filter(m=>S.before<m.at&&after>=m.at);
+  const done=GAMES.filter(g=>save.perfect[g.id]).length, all=done===GAMES.length;
+  $("rMsg").textContent= all?"¡Todos los juegos sin fallos! Te has ganado el premio."
+    : perfect?`¡Todo perfecto! Llevas ${done} de ${GAMES.length} juegos sin fallos.`
+    : st===3?"¡Genial! Casi perfecto.":st===2?"¡Muy bien!":st===1?"¡Bien! Sigue practicando.":"Vuelve a intentarlo, ¡tú puedes!";
+  const unl=news.map(m=>`${m.st} ¡Nueva pegatina para tu álbum!`).join("<br>");
+  $("rUnlock").hidden=!unl; $("rUnlock").innerHTML=unl;
+  $("rTip").textContent=(st?`Ganas ${st} 💎. `:"Sin estrellas no hay gemas esta vez. ")+"Truco: "+TIPS[S.id];
+  $("gemTotal").textContent=`💎 ${CEVA.wallet(PROFILE)}`;
+  $("prize").hidden=!all;
+  $("prize").textContent="🎁 Elegir juego de premio";
+  show("result"); $("again").focus();
+}
+$("next").onclick=next;
+$("quit").onclick=()=>{ renderMenu(); show("menu"); };
+$("again").onclick=()=>start(S.id);
+$("toMenu").onclick=()=>{ renderMenu(); show("menu"); };
+$("prize").onclick=()=>Premios.choose(k=>{ save.perfect={}; persist(); Premios.start(k,()=>{ save.best={}; save.perfect={}; save.vueltas=(save.vueltas||0)+1; persist(); renderMenu(); show("menu"); }); });
+
+/* ---------- MINIJUEGOS ---------- */
+const VOC=[...LANDS.map(w=>({w,p:w})),{w:"river",p:"🏞️"},{w:"ocean",p:"🌊"},{w:"map",p:"🗺️"},{w:"volcano",p:"🌋"},{w:"desert",p:"🏜️"}];
+const W_LAND=["plain","hill","valley","canyon","delta","island"], W_MAP=["map","key","green","brown","blue","yellow"], W_WORDS=["high","low","metres","river","ocean","level"];
+MiniGames.init({
+  lang:"en-GB",
+  theme:{bg:"#EEF7E6",card:"#FFFFFF",ink:"#1F3320",line:"#1F3320",accent:"#B85C1E",soft:"#DCEFCB",rad:"16px",head:'"Baloo 2",sans-serif'},
+  getSave:()=>save, persist,
+  addGems(n){ save.gems=(save.gems||0)+n; persist(); },
+  onChange:()=>renderMenu(),
+  hang:()=>VOC.map(v=>({w:v.w,hint:DRAW[v.p]?`<span class="pic" style="width:80px;height:80px">${svg(v.p)}</span>`:`<span class="mg-emoji">${v.p}</span>`})),
+  pairsTitle:"Junta cada dibujo con su palabra en inglés",
+  pairs:()=>VOC.map(v=>[DRAW[v.p]?`<span class="pic" style="width:54px;height:54px">${svg(v.p)}</span>`:`<span class="em">${v.p}</span>`,`<b style="font-size:1rem">${v.w}</b>`]),
+  search:()=>[
+    {title:"Landforms",words:W_LAND},
+    {title:"Relief map",words:W_MAP},
+    {title:"Map words",words:W_WORDS}
+  ],
+  quiz:()=>{ const q=GEN[rnd(["landforms","defs","colours","mixed"])](); return {label:q.label,display:q.display,options:q.options,answer:q.answer}; },
+  dict:()=>[...W_LAND,...W_MAP,...W_WORDS,"mountain","plateau"],
+  catch:()=>[
+    {title:"Tap only landforms with water · Toca solo los que tienen agua",yes:["island","peninsula","delta","isthmus","river","ocean"],no:["mountain","hill","plain","plateau","desert","canyon"]},
+    {title:"Tap only high land · Toca solo tierra alta",yes:["mountain","plateau","hill","peak","volcano"],no:["plain","delta","valley","ocean","beach","river"]},
+    {title:"Tap only colours of the relief map key",yes:["green","yellow","orange","brown","blue"],no:["pink","purple","black","grey","white"]}
+  ]
+});
+</script>
+<script src="ciencias4u2-cfg.js"></script>
+</body>
+</html>
