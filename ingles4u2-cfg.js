@@ -73,9 +73,9 @@ const SHEETS=[
   make(){ const h=1+Math.floor(Math.random()*12), m=rnd([0,15,30,45]); return {key:""+h+m,q:`${clk(h,m)} It’s ${ln(200)}`,a:`It’s ${tw(h,m)}.`}; }},
  {id:"whattime",title:"What time do you…?",instr:"Look and write the sentence with at. Escribe la frase.",
   make(){ const act=rnd(WT), [h,m]=rnd(AT[act]); return {key:act+h+m,q:`${emo(ALL[act][0])} <b>${dg(h,m)}</b> → I ${act} at ${ln(170)}`,a:`I ${act} at ${tw(h,m)}.`}; }},
- {id:"order",title:"First, then, after that",instr:"Write First, Then or After that. Ordena el día.",
+ {id:"order",title:"First, then, after that",instr:"Look at the pictures 1, 2, 3 and write First, Then or After that.",
   make(){ const ti=pick([...TIERS.keys()],3).sort((a,b)=>a-b), acts=ti.map(i=>rnd(TIERS[i]));
-    return {key:acts.join(),q:acts.map(a=>`${ln(80)}, I ${a}.`).join(" "),a:SEQ.map((s,i)=>`${s}, I ${acts[i]}.`).join(" ")}; }},
+    return {key:acts.join(),q:acts.map((a,i)=>`<b>${i+1}</b> ${emo(ALL[a][0])} ${ln(80)}, I ${a}.`).join("<br>"),a:SEQ.map((s,i)=>`${s}, I ${acts[i]}.`).join(" ")}; }},
  {id:"when",title:"In, at, on",instr:"Complete with in, at or on. Completa.",
   make(){ const act=rnd(WHEN_ACTS), [p,w]=rnd(PREP); return {key:act+p+w,q:`${emo(ALL[act][0])} I ${act} ${ln(60)} ${w}.`,a:`${p} ${w}`}; }},
  {id:"doyou",title:"Do you…?",instr:"Look at ✔ / ✘ and answer: Yes, I do. / No, I don’t.",
