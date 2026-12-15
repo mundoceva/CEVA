@@ -1,0 +1,543 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Tick-Tock’s Day · English</title>
+<link rel="icon" type="image/png" href="icono.png">
+<link rel="apple-touch-icon" href="icono.png">
+<link href="fonts/fonts.css" rel="stylesheet">
+<script src="minijuegos.js"></script>
+<script src="premios.js"></script>
+<script src="extras.js"></script>
+<script src="ceva.js"></script>
+
+<style>
+:root{
+  --sky:#FFE2B3; --sky2:#FFF8EE; --ink:#2D2A4A; --soft:#5E5878;
+  --card:#FFFFFF; --cardInk:#2D2A4A; --btn:#FFF1DC; --line:#2D2A4A;
+  --accent:#C8550A; --sun:#FFD23F; --ok:#2E9E5B; --bad:#E0444E;
+  color-scheme:light; box-sizing:border-box;
+  padding-top:env(safe-area-inset-top,0px); padding-bottom:env(safe-area-inset-bottom,0px);
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    --sky:#2A1F45; --sky2:#140F24; --ink:#F4EEFF; --soft:#C3B8DE;
+    --card:#2A2343; --cardInk:#F4EEFF; --btn:#3D3360; --line:#B7A6E0;
+    --ok:#46C27A; --bad:#FF6B73; color-scheme:dark;
+  }
+}
+*,*::before,*::after{box-sizing:inherit}
+html{height:100%}
+body{margin:0;min-height:100%;color:var(--ink);font-family:"Nunito",system-ui,sans-serif;
+  background:linear-gradient(to bottom,var(--sky) 0,var(--sky2) 70%);display:flex;flex-direction:column}
+.ground{margin-top:auto;height:40px;flex:none;background:#7BC67E;border-top:6px solid #4E9A52}
+main{width:100%;max-width:760px;margin:0 auto;padding:18px 16px 28px;display:flex;flex-direction:column;gap:16px}
+h1{font-family:"Baloo 2","Nunito",sans-serif;font-weight:800;font-size:clamp(1.7rem,6.5vw,2.5rem);line-height:1;margin:0}
+.top{display:flex;align-items:center;gap:12px}
+.top .mascot{width:76px;flex:none}
+.top .sub{margin:4px 0 0;color:var(--soft);font-weight:800}
+.stats{margin-left:auto;display:flex;flex-direction:column;align-items:flex-end;gap:6px}
+.pill{background:var(--card);color:var(--cardInk);border:3px solid var(--line);border-radius:999px;padding:4px 12px;font-weight:900;white-space:nowrap}
+.album{background:var(--card);color:var(--cardInk);border:3px solid var(--line);border-radius:20px;padding:12px 14px;display:flex;flex-direction:column;gap:8px}
+.album .row{display:flex;flex-wrap:wrap;gap:6px;font-size:1.7rem;line-height:1}
+.album .row span{width:42px;height:42px;display:grid;place-items:center;border-radius:12px;background:var(--btn)}
+.album .row span.lock{font-size:1rem;opacity:.5}
+.album p{margin:0;font-weight:800;color:var(--soft);font-size:.95rem}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:12px}
+.card{display:flex;align-items:center;gap:12px;text-align:left;padding:12px;background:var(--card);color:var(--cardInk);
+  border:3px solid var(--line);border-radius:20px;box-shadow:0 5px 0 var(--line);cursor:pointer;font:inherit}
+.card:active{transform:translateY(3px);box-shadow:0 2px 0 var(--line)}
+.card .ic{width:52px;height:52px;flex:none;border-radius:16px;display:grid;place-items:center;font-size:1.8rem;background:var(--btn);border:3px solid var(--line)}
+.card b{display:block;font-size:1.08rem}
+.card small{display:block;opacity:.75;font-size:.88rem}
+.card .st{color:#E0A100;letter-spacing:2px;font-size:1rem}
+.card.locked{opacity:.55;cursor:default}
+button:focus-visible,.card:focus-visible{outline:4px solid var(--sun);outline-offset:3px}
+.bar{display:flex;align-items:center;gap:10px}
+.btn{font:inherit;font-weight:900;font-size:1.08rem;padding:12px 14px;border-radius:16px;border:3px solid var(--line);
+  background:var(--btn);color:var(--cardInk);box-shadow:0 4px 0 var(--line);cursor:pointer;touch-action:manipulation}
+.btn:active{transform:translateY(3px);box-shadow:0 1px 0 var(--line)}
+.btn.small{font-size:.92rem;padding:8px 12px}
+.btn.go{background:var(--accent);color:#fff}
+.btn.ok{background:var(--ok);color:#fff}
+.btn.bad{background:var(--bad);color:#fff}
+.btn:disabled{cursor:default}
+.progress{flex:1;height:16px;border-radius:99px;border:3px solid var(--line);background:var(--card);overflow:hidden}
+.progress span{display:block;height:100%;width:0;background:var(--accent);transition:width .25s}
+.panel{background:var(--card);color:var(--cardInk);border:3px solid var(--line);border-radius:24px;padding:16px;display:flex;flex-direction:column;gap:14px}
+.qhead{display:flex;align-items:center;gap:10px}
+.qlabel{font-weight:900;font-size:1.15rem;margin:0;flex:1}
+.speak{width:48px;height:48px;padding:0;font-size:1.4rem;flex:none}
+.display{display:flex;flex-direction:column;align-items:center;gap:10px}
+.big{font-size:clamp(3rem,16vw,5rem);line-height:1.1;text-align:center}
+.pics3{display:flex;gap:10px;justify-content:center;font-size:clamp(2.4rem,12vw,3.6rem);line-height:1}
+.pics3 span{background:var(--btn);border:3px solid var(--line);border-radius:16px;padding:8px}
+.sentence{font-family:"Baloo 2",sans-serif;font-weight:800;font-size:clamp(1.3rem,5.6vw,1.9rem);text-align:center;line-height:1.2}
+.ticks{font-size:3rem;font-weight:900;color:var(--ok)}
+.ticks.no{color:var(--bad)}
+.tag{font-weight:900;background:var(--sun);color:#2D2A4A;border:3px solid var(--line);border-radius:99px;padding:2px 12px;font-size:1rem}
+.who{display:flex;align-items:center;gap:14px;justify-content:center;flex-wrap:wrap}
+.who .kid{font-size:3.2rem;line-height:1;text-align:center}
+.clock{width:150px;height:150px}
+.clock.sm{width:78px;height:78px}
+.dig{display:inline-block;font-family:"Baloo 2",monospace;font-weight:800;font-size:2.4rem;letter-spacing:2px;background:#2B2B33;color:#9BFF8A;
+  border:4px solid #55555F;border-radius:14px;padding:2px 16px;line-height:1.2}
+.dig.sm{font-size:1.35rem;padding:2px 8px;border-width:3px}
+.tbl{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;width:100%;max-width:460px}
+.tbl .k{display:flex;flex-direction:column;align-items:center;gap:4px;padding:6px 2px;border:3px solid var(--line);border-radius:12px;background:#FFF8EC;color:#2D2A4A}
+.tbl .k b{font-size:.9rem}
+.opts{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.opts.one{grid-template-columns:1fr}
+.opts.pics .btn{font-size:2.6rem;padding:10px 6px;line-height:1.1}
+.feedback{font-size:1.08rem;line-height:1.5;min-height:1.5em}
+.feedback b.y{color:var(--ok)} .feedback b.n{color:var(--bad)}
+.slots{display:flex;gap:6px;justify-content:center;flex-wrap:wrap}
+.slot{width:40px;height:52px;border-bottom:4px solid var(--line);display:grid;place-items:end center;font-family:"Baloo 2",sans-serif;font-weight:800;font-size:2rem;line-height:1.2}
+.letters{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+.letters .btn{width:54px;height:54px;padding:0;font-size:1.5rem;font-family:"Baloo 2",sans-serif}
+.shake{animation:shake .35s}
+@keyframes shake{25%{transform:translateX(-6px)}50%{transform:translateX(6px)}75%{transform:translateX(-4px)}}
+.result{text-align:center;align-items:center}
+.result .stars{font-size:2.6rem;color:#E0A100;letter-spacing:6px}
+.result .score{font-family:"Baloo 2",sans-serif;font-weight:800;font-size:2.4rem;line-height:1}
+.unlock{background:var(--btn);border:3px dashed var(--accent);border-radius:16px;padding:10px 14px;font-weight:900}
+.tip{margin:0;line-height:1.5;opacity:.85}
+.hero{background:linear-gradient(90deg,#FFE7B0 0 50%,#3B3470 50% 100%);border:3px solid var(--line);border-radius:24px;overflow:hidden;margin-bottom:14px}
+.hero svg{display:block;width:100%;height:auto}
+.homebtn{align-self:flex-start;display:inline-block;font:inherit;font-weight:900;font-size:.95rem;padding:8px 14px;border-radius:999px;border:3px solid #2D2A4A;background:#fff;color:#2D2A4A;text-decoration:none;box-shadow:0 3px 0 #2D2A4A}
+[hidden]{display:none!important}
+@media (max-width:430px){ .opts:not(.pics){grid-template-columns:1fr} }
+@media (prefers-reduced-motion:reduce){.shake{animation:none}.progress span{transition:none}}
+</style>
+</head>
+<body>
+<main>
+<a class="homebtn" href="index.html">⟵ Inicio</a>
+  <header class="top">
+    <svg class="mascot" viewBox="0 0 120 100" aria-hidden="true">
+      <circle cx="34" cy="18" r="12" fill="#FFD23F" stroke="#2D2A4A" stroke-width="3"/><circle cx="86" cy="18" r="12" fill="#FFD23F" stroke="#2D2A4A" stroke-width="3"/>
+      <path d="M36 86 28 96M84 86 92 96" stroke="#2D2A4A" stroke-width="4" stroke-linecap="round"/>
+      <circle cx="60" cy="54" r="36" fill="#F28C28" stroke="#2D2A4A" stroke-width="3"/>
+      <circle cx="60" cy="54" r="27" fill="#FFF8EC" stroke="#2D2A4A" stroke-width="2.5"/>
+      <circle cx="50" cy="46" r="4" fill="#2D2A4A"/><circle cx="70" cy="46" r="4" fill="#2D2A4A"/>
+      <path d="M48 62q12 10 24 0" fill="none" stroke="#2D2A4A" stroke-width="3" stroke-linecap="round"/>
+      <path d="M60 54V34M60 54 72 58" stroke="#C8550A" stroke-width="3" stroke-linecap="round" opacity=".55"/>
+    </svg>
+    <div>
+      <h1>Tick-Tock’s Day</h1>
+      <p class="sub">Unit 2 · My day</p>
+    </div>
+    <div class="stats">
+      <span class="pill" id="starTotal">⭐ 0/27</span>
+      <span class="pill" id="gemTotal">💎 0</span>
+    </div>
+  </header>
+
+  <!-- MENÚ -->
+  <section id="menu">
+    <div class="hero" aria-hidden="true">
+      <svg viewBox="0 0 360 120">
+        <circle cx="40" cy="34" r="18" fill="#FFD23F" stroke="#2D2A4A" stroke-width="2.5"/>
+        <path d="M318 20a16 16 0 1 0 14 24a13 13 0 1 1-14-24Z" fill="#FFF3B0" stroke="#2D2A4A" stroke-width="2"/>
+        <circle cx="290" cy="18" r="2" fill="#fff"/><circle cx="340" cy="64" r="2" fill="#fff"/><circle cx="262" cy="44" r="1.6" fill="#fff"/>
+        <g stroke="#2D2A4A" stroke-width="2.5" stroke-linejoin="round">
+          <rect x="120" y="54" width="120" height="56" fill="#FFF8EC"/><path d="M110 56 180 22 250 56Z" fill="#E8457A"/>
+          <rect x="132" y="66" width="26" height="22" fill="#CDEBFA"/><rect x="202" y="66" width="26" height="22" fill="#FFE27A"/>
+          <rect x="168" y="78" width="24" height="32" fill="#8D5A2B"/>
+          <circle cx="180" cy="44" r="11" fill="#fff"/><path d="M180 44V37M180 44 185 47" fill="none"/>
+        </g>
+        <rect x="0" y="110" width="360" height="10" fill="#7BC67E"/>
+        <text x="16" y="96" font-family="'Baloo 2',Nunito,sans-serif" font-weight="800" font-size="24" fill="#C8550A" stroke="#2D2A4A" stroke-width="1">My day!</text>
+        <text x="252" y="100" font-family="'Baloo 2',Nunito,sans-serif" font-weight="800" font-size="17" fill="#FFF3B0">Good night!</text>
+      </svg>
+    </div>
+    <div class="album">
+      <p id="nextUnlock"></p>
+      <div class="row" id="stickers"></div>
+      <p id="prizeProg"></p>
+    </div>
+    <div id="exBtns"></div>
+    <div class="grid" id="cards" style="margin-top:14px"></div>
+    <div id="mgCards"></div>
+  </section>
+
+  <!-- JUEGO -->
+  <section id="play" hidden>
+    <div class="bar">
+      <button class="btn small" id="quit">Salir</button>
+      <div class="progress"><span id="prog"></span></div>
+      <span id="count" style="font-weight:900">1/8</span>
+    </div>
+    <div class="panel" style="margin-top:14px">
+      <div class="qhead">
+        <p class="qlabel" id="qLabel"></p>
+        <button class="btn speak" id="speakBtn" aria-label="Escuchar">🔊</button>
+      </div>
+      <div class="display" id="disp"></div>
+      <div id="opts"></div>
+      <div class="feedback" id="fb" aria-live="polite"></div>
+      <button class="btn go" id="next" hidden>Next ➜</button>
+    </div>
+  </section>
+
+  <!-- RESULTADO -->
+  <section id="result" hidden>
+    <div class="panel result">
+      <div class="stars" id="rStars"></div>
+      <div class="score" id="rScore"></div>
+      <p id="rMsg" style="margin:0;font-size:1.15rem;font-weight:900"></p>
+      <div class="unlock" id="rUnlock" hidden></div>
+      <p class="tip" id="rTip"></p>
+      <div style="display:flex;gap:10px;flex-wrap:wrap;justify-content:center">
+        <button class="btn go" id="prize" hidden>Jugar al premio</button>
+        <button class="btn go" id="again">Jugar otra vez</button>
+        <button class="btn" id="toMenu">Volver al menú</button>
+      </div>
+    </div>
+  </section>
+</main>
+<div class="ground" aria-hidden="true"></div>
+
+<script>
+const $ = id => document.getElementById(id);
+const rnd = a => a[Math.floor(Math.random()*a.length)];
+const shuffle = a => { a=[...a]; for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];} return a; };
+const pick = (a,n) => shuffle(a).slice(0,n);
+
+/* ---------- VOZ ---------- */
+const canSpeak = !!(window.Android&&(Android.speakLang||Android.speak)) || "speechSynthesis" in window;
+const speak = t => CEVA.speak(t,"en-GB");
+if("speechSynthesis" in window){ try{ speechSynthesis.getVoices(); speechSynthesis.onvoiceschanged=()=>{}; }catch(e){} }
+
+/* ---------- DATOS · Unit 2 My day ---------- */
+/* rutina diaria: frase, dibujo, traducción */
+const RT={
+  "get up":["🥱","levantarse"], "have breakfast":["🥣","desayunar"], "brush my teeth":["🦷","lavarme los dientes"],
+  "put my clothes on":["👕","ponerme la ropa"], "go to school":["🎒","ir al cole"], "have lunch":["🥪","comer"],
+  "go home":["🏠","ir a casa"], "do my homework":["📝","hacer los deberes"], "watch TV":["📺","ver la tele"], "go to bed":["🛌","irse a la cama"]
+};
+const ROUTINE=Object.keys(RT);
+/* tareas de casa (cuento Back in time for breakfast) */
+const CH={
+  "have dinner":["🍽️","cenar"], "do the washing":["🧺","poner la lavadora / lavar la ropa"], "go online":["💻","conectarse a internet"],
+  "tidy up":["🧹","ordenar / recoger"], "cook dinner":["🍳","hacer la cena"], "do the dishes":["🧽","fregar los platos"]
+};
+const CHORES=Object.keys(CH);
+const ALL={...RT,...CH};
+const ACTS=Object.keys(ALL);
+/* orden del día: cada grupo va después del anterior (dentro de un grupo el orden puede variar) */
+const TIERS=[["get up"],["have breakfast","brush my teeth","put my clothes on"],["go to school"],["have lunch"],["go home"],["do my homework","watch TV"],["have dinner"],["go to bed"]];
+const SEQ=["First","Then","After that"];
+const NUM=["twelve","one","two","three","four","five","six","seven","eight","nine","ten","eleven"];
+const N=h=>NUM[((h%12)+12)%12];
+const tw=(h,m)=>m===0?`${N(h)} o’clock`:m===15?`quarter past ${N(h)}`:m===30?`half past ${N(h)}`:`quarter to ${N(h+1)}`;
+const TW_ES={0:"en punto",15:"y cuarto",30:"y media",45:"menos cuarto"};
+const dg=(h,m)=>`${h}:${String(m).padStart(2,"0")}`;
+const clock=(h,m,sm)=>{
+  const ha=((h%12)+m/60)*30, ma=m*6, nums=[...Array(12)].map((_,i)=>{ const n=i+1,a=n*Math.PI/6; return `<text x="${50+36*Math.sin(a)}" y="${50-36*Math.cos(a)+4}" text-anchor="middle" font-size="11" font-weight="800" fill="#2D2A4A" font-family="Nunito,sans-serif">${n}</text>`; }).join("");
+  return `<svg class="clock${sm?" sm":""}" viewBox="0 0 100 100"><circle cx="50" cy="50" r="46" fill="#fff" stroke="#2D2A4A" stroke-width="4"/>${nums}
+    <line x1="50" y1="50" x2="50" y2="25" stroke="#2D2A4A" stroke-width="5" stroke-linecap="round" transform="rotate(${ha} 50 50)"/>
+    <line x1="50" y1="50" x2="50" y2="13" stroke="#C8550A" stroke-width="3.2" stroke-linecap="round" transform="rotate(${ma} 50 50)"/>
+    <circle cx="50" cy="50" r="4" fill="#2D2A4A"/></svg>`;
+};
+/* horas lógicas para cada actividad [h,m] */
+const H=(a,b,s=15)=>{ const r=[]; for(let t=a*60;t<=b*60;t+=s) r.push([Math.floor(t/60),t%60]); return r; };
+const AT={"get up":H(6.5,8),"have breakfast":H(7,8.5),"go to school":H(8,9),"have lunch":[[12,0],[12,15],[12,30],[12,45],[1,0],[1,15],[1,30],[1,45],[2,0]],
+  "go home":[[4,0],[4,15],[4,30],[4,45],[5,0]],"do my homework":[[4,30],[4,45],[5,0],[5,15],[5,30],[5,45],[6,0]],"watch TV":[[6,0],[6,15],[6,30],[6,45],[7,0],[7,30]],
+  "have dinner":H(8,9),"go to bed":H(9,10.5)};
+const WT=Object.keys(AT);
+const THIRD={"get up":"gets up","have breakfast":"has breakfast","go to school":"goes to school","have lunch":"has lunch","go home":"goes home","do my homework":"does their homework","watch TV":"watches TV","have dinner":"has dinner","go to bed":"goes to bed"};
+const KIDS=[["Tiago","M"],["Dahlia","F"],["Riley","M"],["Arya","F"],["Sofia","F"],["Asiri","F"],["Andrés","M"],["Mia","F"]];
+const kidOf=g=>g==="M"?"👦":"👧";
+const TOD=[["in the morning","🌅","por la mañana"],["in the afternoon","☀️","por la tarde"],["in the evening","🌇","al atardecer / por la tarde-noche"],["at night","🌙","por la noche"]];
+const PREP=[["in","the morning"],["in","the afternoon"],["in","the evening"],["at","night"],["at","the weekend"],["on","Saturday"],["on","Sunday"],["on","Mondays"]];
+const PREP_ES={in:"in the morning / afternoon / evening",at:"at night · at the weekend",on:"on + día de la semana (on Saturday)"};
+const WHEN_ACTS=["tidy up","do the washing","go online","cook dinner","do the dishes","watch TV","do my homework","have dinner"];
+const FEEL={surprised:["😲","sorprendida"],grumpy:["😠","gruñona / de mal humor"],worried:["😟","preocupada"],curious:["🤔","curiosa"],grateful:["🙏","agradecida"],tired:["😴","cansada"],happy:["😊","contenta"]};
+const STORY=[
+  ["Sofia lives in Lima, Peru.",true,"Sofia vive en Lima (Perú)."],
+  ["Sofia goes to bed at half past nine.",false,"Su madre dice: “Nine o’clock. It’s bedtime.” → a las nueve."],
+  ["Asiri tidies up in the morning.",true,"Por la mañana Asiri está recogiendo (tidying up)."],
+  ["Asiri eats breakfast before feeding the animals.",false,"“First, we feed the animals.” Primero dan de comer a los animales."],
+  ["Asiri cooks dinner in the evening.",true,"“In the evening, Sofia and Asiri cook dinner.”"],
+  ["Sofia always does the dishes.",false,"Al principio no quiere: “Can I do it tomorrow?”"],
+  ["Asiri plays games in winter.",true,"“Yes, I do. I play games in winter.”"],
+  ["Asiri watches TV.",false,"“Do you watch TV?” “No, I don’t.”"],
+  ["The llamas are hungry.",true,"“The llamas are hungry.”"],
+  ["Sofia wakes up at seven o’clock.",true,"“The next morning. It’s seven o’clock.”"],
+  ["Sofia goes online at bedtime.",false,"Su madre dice “No, Sofia.” No puede conectarse."]
+];
+const STORY_FEEL=[
+  ["Sofia can’t go online. It’s not fair! She’s…","grumpy"],
+  ["Sofia wakes up in a new place. What year is it? She’s…","surprised"],
+  ["Sofia works all day with Asiri. She’s…","tired"],
+  ["Sofia wants to read about the Incas. She’s…","curious"],
+  ["“Thanks, Dad. I can do the dishes.” Sofia is…","grateful"],
+  ["“Go where? You can’t go out! It’s dangerous!” Asiri is…","worried"]
+];
+const SPELL=["lunch","teeth","breakfast","homework","dinner","dishes","online","morning","night","clock","tired","happy"];
+const SP_E={lunch:"🥪",teeth:"🦷",breakfast:"🥣",homework:"📝",dinner:"🍽️",dishes:"🧽",online:"💻",morning:"🌅",night:"🌙",clock:"⏰",tired:"😴",happy:"😊"};
+
+const say = t => `<button class="btn go" data-say="${t}" style="font-size:2rem;padding:16px 28px">🔊 Listen</button>`;
+const timeBox=(h,m)=>Math.random()<.5?clock(h,m):`<span class="dig">${dg(h,m)}</span>`;
+const ap=s=>s.replace(/’/g,"'");
+
+/* ---------- GENERADORES ---------- */
+const GEN={
+  routine(){
+    const t=rnd(ROUTINE);
+    return {key:"r"+t,label:"What do you do? ¿Qué haces?",display:`<span class="big">${RT[t][0]}</span>`,ask:t,
+      options:shuffle([t,...pick(ROUTINE.filter(x=>x!==t),3)]).map(o=>({html:o,val:o})),answer:t,say:`I ${t}.`,
+      explain:`“${t}” = ${RT[t][1]}.`};
+  },
+  listen(){
+    const t=rnd(ACTS);
+    return {key:"l"+t,label:canSpeak?"Listen! Escucha y toca el dibujo.":"Read! Lee y toca el dibujo.",
+      display:canSpeak?say(t):`<div class="sentence">${t}</div>`,pics:true,autoSay:true,ask:t,
+      options:shuffle([t,...pick(ACTS.filter(x=>x!==t),3)]).map(o=>({html:ALL[o][0],val:o})),answer:t,say:t,
+      explain:`“${t}” = ${ALL[t][1]}.`};
+  },
+  first(){
+    const ti=pick([...TIERS.keys()],3).sort((a,b)=>a-b), acts=ti.map(i=>rnd(TIERS[i]));
+    const sent=o=>o.map((a,i)=>`${SEQ[i]}, I ${a}.`).join(" ");
+    const perms=[[0,1,2],[0,2,1],[1,0,2],[1,2,0],[2,0,1],[2,1,0]];
+    const right=sent(acts), wrong=pick(perms.slice(1),3).map(p=>sent(p.map(i=>acts[i])));
+    return {key:"f"+acts.join(),label:"Put your day in order. ¿Qué orden es el correcto?",one:true,
+      display:`<div class="pics3">${shuffle(acts).map(a=>`<span>${ALL[a][0]}</span>`).join("")}</div>`,
+      options:shuffle([right,...wrong]).map(x=>({html:x,val:x})),answer:right,say:right,
+      explain:`First = primero · Then = luego · After that = después de eso. ${acts.map(a=>ALL[a][0]).join(" → ")}`};
+  },
+  clock(){
+    const h=1+Math.floor(Math.random()*12), m=rnd([0,15,30,45]), a=tw(h,m);
+    const pool=new Set([a]);
+    const cand=[tw(h,rnd([0,15,30,45].filter(x=>x!==m))),tw(h+1,m),tw(h-1,m),tw(h,(m+30)%60),tw(h+1,(m+15)%60),tw(h+6,m)];
+    shuffle(cand).forEach(c=>{ if(pool.size<4) pool.add(c); });
+    const digi=Math.random()<.3;
+    return {key:"c"+h+m+digi,label:"What time is it? ¿Qué hora es?",ask:"What time is it?",
+      display:digi?`<span class="dig">${dg(h,m)}</span>`:clock(h,m),
+      options:shuffle([...pool]).map(x=>({html:`It’s ${x}.`,val:x})),answer:a,say:`It’s ${a}.`,
+      explain:`${dg(h,m)} → <b>${a}</b> (${TW_ES[m]}).`+(m===45?" Con <b>quarter to</b> decimos la hora siguiente.":"")};
+  },
+  whattime(){
+    const act=rnd(WT);
+    if(Math.random()<.4){
+      const ks=pick(KIDS,4), times=pick(AT[act],4), wi=Math.floor(Math.random()*4), [h,m]=times[wi];
+      return {key:"m"+act+ks.join()+wi,label:`Who ${THIRD[act]} at ${tw(h,m)}? ¿Quién es?`,
+        ask:`I ${act} at ${tw(h,m)}. Who am I?`,
+        display:`<div class="tbl">${ks.map(([n,g],i)=>`<span class="k"><span style="font-size:1.8rem">${kidOf(g)}</span><b>${n}</b>${Math.random()<.5?clock(times[i][0],times[i][1],true):`<span class="dig sm">${dg(...times[i])}</span>`}</span>`).join("")}</div><span class="big" style="font-size:2.6rem">${ALL[act][0]}</span>`,
+        options:ks.map(([n])=>({html:n,val:n})),answer:ks[wi][0],say:`I ${act} at ${tw(h,m)}.`,
+        explain:`${ks[wi][0]}: “I ${act} at ${tw(h,m)}.” (${dg(h,m)})`};
+    }
+    const [n,g]=rnd(KIDS), [h,m]=rnd(AT[act]);
+    const pool=new Set([tw(h,m)]); shuffle([...AT[act],[h+1,m],[h,(m+30)%60]]).forEach(([a,b])=>{ if(pool.size<4) pool.add(tw(a,b)); });
+    const a=`I ${act} at ${tw(h,m)}.`;
+    return {key:"w"+act+h+m,label:`What time do you ${act}? Responde como ${n}.`,ask:`What time do you ${act}?`,one:true,
+      display:`<div class="who"><span class="kid">${kidOf(g)}<br><span class="tag">${n}</span></span><span class="big" style="font-size:3rem">${ALL[act][0]}</span>${timeBox(h,m)}</div>`,
+      options:shuffle([...pool]).map(x=>({html:`I ${act} at ${x}.`,val:`I ${act} at ${x}.`})),answer:a,say:a,
+      explain:`What time…? → I + actividad + <b>at</b> + hora. ${dg(h,m)} = ${tw(h,m)}.`};
+  },
+  chores(){
+    const t=rnd(CHORES);
+    return {key:"h"+t,label:"Help at home! ¿Qué tarea es?",display:`<span class="big">${CH[t][0]}</span>`,ask:t,
+      options:shuffle([t,...pick(CHORES.filter(x=>x!==t),3)]).map(o=>({html:o,val:o})),answer:t,say:`I ${t}.`,
+      explain:`“${t}” = ${CH[t][1]}.`};
+  },
+  when(){
+    const act=rnd(WHEN_ACTS), r=Math.random();
+    if(r<.4){
+      const [tp,e,es]=rnd(TOD), a=`I ${act} ${tp}.`;
+      return {key:"n"+act+tp,label:`When do you ${act}? Mira el dibujo.`,ask:`When do you ${act}?`,one:true,
+        display:`<div class="who"><span class="big">${ALL[act][0]}</span><span class="big">${e}</span></div><div class="sentence">When do you ${act}?</div>`,
+        options:shuffle(TOD.map(x=>`I ${act} ${x[0]}.`)).map(x=>({html:x,val:x})),answer:a,say:a,
+        explain:`${e} = <b>${tp}</b> (${es}).`};
+    }
+    if(r<.7){
+      const [p,w]=rnd(PREP), a=`I ${act} ${p} ${w}.`;
+      return {key:"p"+act+p+w,label:"Complete. ¿in, at u on?",
+        display:`<span class="big">${ALL[act][0]}</span><div class="sentence">I ${act} ___ ${w}.</div>`,
+        options:["in","at","on"].map(x=>({html:x,val:x})),answer:p,say:a,explain:`${PREP_ES[p]}: “${a}”`};
+    }
+    const yes=Math.random()<.5, [p,w]=rnd(PREP), q=`Do you ${act} ${p} ${w}?`, a=yes?"Yes, I do.":"No, I don’t.";
+    return {key:"d"+act+p+w+yes,label:"Answer the question. ✔ = sí · ✘ = no",ask:q,
+      display:`<div class="who"><span class="big">${ALL[act][0]}</span><span class="ticks${yes?"":" no"}">${yes?"✔":"✘"}</span></div><div class="sentence">${q}</div>`,
+      options:["Yes, I do.","No, I don’t.","Yes, I am.","No, I doesn’t."].map(x=>({html:x,val:x})),answer:a,say:`${q} ${a}`,
+      explain:`A “Do you…?” se contesta con <b>Yes, I do.</b> o <b>No, I don’t.</b>`};
+  },
+  story(){
+    if(Math.random()<.35){
+      const [s,f]=rnd(STORY_FEEL), ks=Object.keys(FEEL);
+      return {key:"e"+f,label:"How does she feel? ¿Cómo se siente?",ask:s,
+        display:`<div class="sentence">${s}</div>`,
+        options:shuffle([f,...pick(ks.filter(x=>x!==f),3)]).map(o=>({html:`${FEEL[o][0]} ${o}`,val:o})),answer:f,say:`She’s ${f}.`,
+        explain:`${FEEL[f][0]} <b>${f}</b> = ${FEEL[f][1]}.`};
+    }
+    const [s,ok,es]=rnd(STORY);
+    return {key:"s"+s,label:"Back in time for breakfast: True or False?",ask:s,
+      display:`<span class="big" style="font-size:3rem">🦙</span><div class="sentence">${s}</div>`,
+      options:[{html:"✔ True",val:"T"},{html:"✘ False",val:"F"}],answer:ok?"T":"F",say:`${s} ${ok?"True":"False"}.`,
+      explain:es};
+  }
+};
+
+const GAMES=[
+  {id:"routine", ic:"🥣",name:"My day",topic:"get up, have breakfast…"},
+  {id:"listen",  ic:"🎧",name:"Listen!",topic:"Escucha y elige"},
+  {id:"first",   ic:"1️⃣",name:"First, then…",topic:"First · Then · After that"},
+  {id:"clock",   ic:"🕒",name:"What time is it?",topic:"o’clock · half past · quarter to"},
+  {id:"whattime",ic:"⏰",name:"What time do you…?",topic:"I get up at seven o’clock"},
+  {id:"chores",  ic:"🧹",name:"Help at home",topic:"tidy up, do the dishes…"},
+  {id:"when",    ic:"🌙",name:"When do you…?",topic:"in the morning · Do you…?"},
+  {id:"story",   ic:"🦙",name:"Sofia’s story",topic:"True or false · feelings"},
+  {id:"final",   ic:"🏆",name:"Day challenge",topic:"Reto final: de todo"}
+];
+const TIPS={
+  routine:"Di la frase en voz alta: “I brush my teeth.”",
+  listen:"Pulsa 🔊 las veces que quieras.",
+  first:"First (primero) → Then (luego) → After that (después).",
+  clock:"o’clock = en punto · quarter past = y cuarto · half past = y media · quarter to = menos cuarto.",
+  whattime:"What time do you…? → I … at + hora: I have lunch at half past twelve.",
+  chores:"tidy up, do the washing, go online, cook dinner, do the dishes, have dinner.",
+  when:"in the morning/afternoon/evening · at night · at the weekend · on Saturday. Do you…? → Yes, I do. / No, I don’t.",
+  story:"Vuelve a leer el cuento de Sofia y Asiri en el libro.",
+  final:"Si fallas algo, vuelve a ese juego y repásalo."
+};
+
+/* ---------- HITOS ---------- */
+const MILES=[3,6,9,12,15,18,21,24,27].map((at,i)=>({at,st:["⏰","🥣","🦷","🎒","🥪","📺","🍳","🦙","👑"][i]}));
+
+/* ---------- ESTADO ---------- */
+const KEY="englishDay4_v1_"+PROFILE;
+let save={best:{},perfect:{}};
+try{ const s=JSON.parse(STORE.get(KEY)); if(s) save=Object.assign(save,s); }catch(e){}
+const persist=()=>STORE.set(KEY,JSON.stringify(save));
+const totalStars=()=>GAMES.reduce((a,g)=>a+(save.best[g.id]||0),0);
+const isOpen=i=>i===0||(save.best[GAMES[i-1].id]||0)>=1;
+const starStr=n=>"★".repeat(n)+"☆".repeat(3-n);
+const starsFor=(s,t)=>{const p=s/t;return p>=.9?3:p>=.7?2:p>=.4?1:0;};
+
+function renderMenu(){
+  const tot=totalStars();
+  $("starTotal").textContent=`⭐ ${tot}/27`;
+  $("gemTotal").textContent=`💎 ${CEVA.wallet(PROFILE)}`;
+  $("stickers").innerHTML=MILES.map(m=>tot>=m.at?`<span>${m.st}</span>`:`<span class="lock">🔒</span>`).join("");
+  const nx=MILES.find(m=>tot<m.at);
+  $("nextUnlock").textContent=nx?`Álbum del día · Siguiente pegatina con ${nx.at}⭐ (te faltan ${nx.at-tot})`:"Álbum completo. ¡Dominas todo tu día!";
+  const done=GAMES.filter(g=>save.perfect[g.id]).length;
+  $("prizeProg").textContent=`Premio: ${done}/${GAMES.length} juegos sin fallos`+(save.vueltas?` · Vueltas completadas: ${save.vueltas}`:"")+` · Cada estrella = 1 💎 · Al terminar, ¡eliges tú el juego!`;
+  const box=$("cards"); box.innerHTML="";
+  GAMES.forEach((g,i)=>{
+    const open=isOpen(i), b=document.createElement("button");
+    b.className="card"+(open?"":" locked");
+    b.innerHTML=`<span class="ic">${open?g.ic:"🔒"}</span><span><b>${g.name}</b><small>${open?g.topic:"Consigue 1⭐ en el anterior"}</small>
+      <span class="st">${starStr(save.best[g.id]||0)}${save.perfect[g.id]?" ✔":""}</span></span>`;
+    if(open) b.onclick=()=>start(g.id); else b.disabled=true;
+    box.appendChild(b);
+  });
+  MiniGames.renderCards($("mgCards"));
+  if(window.Extras) Extras.renderButtons($("exBtns"));
+}
+function show(id){ ["menu","play","result"].forEach(s=>$(s).hidden=s!==id); window.scrollTo(0,0); }
+
+/* ---------- PARTIDA ---------- */
+let S=null;
+function buildQs(kinds,n){
+  const used=new Set(), qs=[]; let tries=0;
+  while(qs.length<n&&tries<500){ tries++; const q=GEN[rnd(kinds)](); if(used.has(q.key)) continue; used.add(q.key); qs.push(q); }
+  while(qs.length<n) qs.push(GEN[rnd(kinds)]());
+  return qs;
+}
+function start(id){
+  S={id,i:0,score:0,answered:false,before:totalStars()};
+  if(id==="final"){ S.qs=buildQs(["routine","listen","first","clock","whattime","chores","when","story"],10); S.total=10; }
+  else { S.qs=buildQs([id],8); S.total=8; }
+  show("play"); render();
+}
+function render(){
+  $("count").textContent=`${S.i+1}/${S.total}`;
+  $("prog").style.width=(S.i/S.total*100)+"%";
+  $("fb").innerHTML=""; $("next").hidden=true; S.answered=false;
+  const q=S.qs[S.i];
+  $("qLabel").textContent=q.label;
+  $("speakBtn").hidden=!canSpeak||!q.ask; $("speakBtn").onclick=()=>speak(ap(q.ask));
+  $("disp").innerHTML=q.display;
+  $("disp").querySelectorAll("[data-say]").forEach(b=>b.onclick=()=>speak(b.dataset.say));
+  const o=$("opts"); o.innerHTML="";
+  o.className="opts"+(q.pics?" pics":"")+(q.one?" one":"");
+  q.options.forEach(op=>{ const b=document.createElement("button"); b.className="btn"; b.innerHTML=op.html; b.dataset.val=op.val; b.onclick=()=>choose(op.val,b); o.appendChild(b); });
+  if(q.autoSay) speak(q.say);
+}
+function choose(val,btn){
+  if(S.answered) return; S.answered=true;
+  const q=S.qs[S.i], ok=val===q.answer;
+  [...$("opts").children].forEach(b=>{ b.disabled=true; if(b.dataset.val===q.answer) b.classList.add("ok"); });
+  if(!ok) btn.classList.add("bad","shake"); else S.score++;
+  $("fb").innerHTML=(ok?'<b class="y">Great job! ⏰</b> ':'<b class="n">Oops!</b> ')+q.explain;
+  speak(ap(q.say));
+  $("next").hidden=false; $("next").focus();
+}
+
+function next(){ S.i++; if(S.i>=S.total) return finish(); render(); }
+function finish(){
+  $("prog").style.width="100%";
+  const st=starsFor(S.score,S.total);
+  save.best[S.id]=Math.max(save.best[S.id]||0,st);
+  save.gems=(save.gems||0)+st;
+  const perfect=S.score===S.total; if(perfect) save.perfect[S.id]=true;
+  persist();
+  $("rStars").textContent=starStr(st);
+  $("rScore").textContent=`${S.score}/${S.total}`;
+  const after=totalStars(), news=MILES.filter(m=>S.before<m.at&&after>=m.at);
+  const done=GAMES.filter(g=>save.perfect[g.id]).length, all=done===GAMES.length;
+  $("rMsg").textContent= all?"¡Todos los juegos sin fallos! Te has ganado el premio."
+    : perfect?`¡Todo perfecto! Llevas ${done} de ${GAMES.length} juegos sin fallos.`
+    : st===3?"¡Genial! Casi perfecto.":st===2?"¡Muy bien!":st===1?"¡Bien! Sigue practicando.":"Vuelve a intentarlo, ¡tú puedes!";
+  const unl=news.map(m=>`${m.st} ¡Nueva pegatina para tu álbum!`).join("<br>");
+  $("rUnlock").hidden=!unl; $("rUnlock").innerHTML=unl;
+  $("rTip").textContent=(st?`Ganas ${st} 💎. `:"Sin estrellas no hay gemas esta vez. ")+"Truco: "+TIPS[S.id];
+  $("gemTotal").textContent=`💎 ${CEVA.wallet(PROFILE)}`;
+  $("prize").hidden=!all;
+  $("prize").textContent="🎁 Elegir juego de premio";
+  show("result"); $("again").focus();
+}
+$("next").onclick=next;
+$("quit").onclick=()=>{ renderMenu(); show("menu"); };
+$("again").onclick=()=>start(S.id);
+$("toMenu").onclick=()=>{ renderMenu(); show("menu"); };
+$("prize").onclick=()=>Premios.choose(k=>{ save.perfect={}; persist(); Premios.start(k,()=>{ save.best={}; save.perfect={}; save.vueltas=(save.vueltas||0)+1; persist(); renderMenu(); show("menu"); }); });
+
+/* ---------- MINIJUEGOS ---------- */
+const VOC=[
+  ...ACTS.map(w=>({w,e:ALL[w][0]})),
+  ...Object.entries(FEEL).map(([w,[e]])=>({w,e})),
+  ...TOD.map(([w,e])=>({w:w.replace(/^(in the|at) /,""),e}))
+];
+const W_DAY=["breakfast","lunch","dinner","teeth","homework","school","bed","home"];
+const W_TIME=["morning","afternoon","evening","night","weekend","quarter","half","past"];
+const W_FEEL=Object.keys(FEEL);
+MiniGames.init({
+  lang:"en-GB",
+  theme:{bg:"#FFF8EE",card:"#FFFFFF",ink:"#2D2A4A",line:"#2D2A4A",accent:"#C8550A",soft:"#FFF1DC",rad:"16px",head:'"Baloo 2",sans-serif'},
+  getSave:()=>save, persist,
+  addGems(n){ save.gems=(save.gems||0)+n; persist(); },
+  onChange:()=>renderMenu(),
+  hang:()=>VOC.map(v=>({w:v.w,hint:`<span class="mg-emoji">${v.e}</span>`})),
+  pairsTitle:"Junta cada dibujo con su palabra en inglés",
+  pairs:()=>VOC.map(v=>[`<span class="em">${v.e}</span>`,`<b style="font-size:1rem">${v.w}</b>`]),
+  search:()=>[
+    {title:"My day",words:shuffle(W_DAY).slice(0,6)},
+    {title:"Time",words:shuffle(W_TIME).slice(0,6)},
+    {title:"Feelings",words:shuffle(W_FEEL).slice(0,6)}
+  ],
+  quiz:()=>{ const q=GEN[rnd(["routine","clock","chores","when","story"])](); return {label:q.label,display:q.display,options:q.options,answer:q.answer}; },
+  dict:()=>[...W_DAY,...W_TIME.slice(0,5),...W_FEEL],
+  catch:()=>[
+    {title:"Tap only my day · Toca solo la rutina",yes:ROUTINE,no:[...CHORES,...W_FEEL]},
+    {title:"Tap only chores · Toca solo tareas de casa",yes:CHORES,no:[...ROUTINE,...W_FEEL]},
+    {title:"Tap only feelings · Toca solo sentimientos",yes:W_FEEL,no:[...ROUTINE,...CHORES]}
+  ]
+});
+</script>
+<script src="ingles4u2-cfg.js"></script>
+</body>
+</html>
