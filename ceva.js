@@ -6,9 +6,9 @@ const STORE={
   set(k,v){try{sessionStorage.setItem(k,v);}catch(e){}},
   del(k){try{sessionStorage.removeItem(k);}catch(e){}}
 };
-const CEVA_VERSION="2.14";
+const CEVA_VERSION="2.15";
 const CEVA=(function(){
-  const SUBJ_KEYS={lengua:"minaPalabras_v1_",lengua34:"islaPalabras34_v1_",ingles:"englishIsland_v1_",ingles4:"englishTown4_v1_",ingles4u2:"englishDay4_v1_",mates:"matesCueva_v1_",mates3:"rutaFuego3_v1_",ciencias:"plantasScience_v1_",ciencias4u2:"reliefScience4_v1_",ciencias4u3:"heatScience4_v1_",sociales4:"climaSociales_v1_"};
+  const SUBJ_KEYS={lengua:"minaPalabras_v1_",lengua34:"islaPalabras34_v1_",ingles:"englishIsland_v1_",ingles2u2:"englishClothes2_v1_",ingles4:"englishTown4_v1_",ingles4u2:"englishDay4_v1_",mates:"matesCueva_v1_",mates3:"rutaFuego3_v1_",ciencias:"plantasScience_v1_",ciencias4u2:"reliefScience4_v1_",ciencias4u3:"heatScience4_v1_",sociales4:"climaSociales_v1_"};
   const json=(k,d)=>{ try{ const v=JSON.parse(STORE.get(k)); return v==null?d:v; }catch(e){ return d; } };
   const DEF={pass:"1234",mgCost:10,factsCustom:[],factsHidden:[]};
   const cfg=()=>Object.assign({},DEF,json("cfg_v1",{}));
